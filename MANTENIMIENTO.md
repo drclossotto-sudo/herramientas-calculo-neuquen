@@ -80,13 +80,16 @@ GTC solo lo republica, así que su fuente original NO es el Gabinete.
    **volver a leer y sobrescribir los dos últimos meses ya cargados**: el GTC
    publica el mes en curso como **provisorio** y lo corrige al mes siguiente
    (pasó con Banco Nación en ago/sep/oct 2026 y con Activa, TEA y TNA del BPN en
-   oct 2026). No alcanza con agregar al final.
+   oct 2026). No alcanza con agregar al final. Poner la fecha del día en
+   `actualizado` (al principio del archivo).
 2. Regenerar el archivo distribuible:  `node build.js`
 3. Publicar:  `git add -A && git commit -m "Actualizo tasas/RIPTE hasta <mes>" && git push`
 4. GitHub Pages se actualiza solo en ~1 minuto.
 5. Actualizar también los textos "actualizada hasta …" en `index.html` (nota
-   global bajo el disclaimer y los pies de resultado) **y la fecha de "Última
-   actualización"** en la nota global, y volver a `node build.js`.
+   global bajo el disclaimer y las dos leyendas del RIPTE en la indemnización
+   LRT) **y la fecha de "Última actualización"** en la nota global, y volver a
+   `node build.js`. El calculador de intereses (`intereses.html`, versión 2.0)
+   no tiene leyendas que tocar: toma la fecha de los datos de `data/tasas.json`.
 
 > Sugerencia: pedir ayuda para transcribir los meses nuevos desde las páginas del
 > GTC evita errores de tipeo (los valores no tienen descarga directa).

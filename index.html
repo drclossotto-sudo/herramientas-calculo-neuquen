@@ -5,70 +5,73 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Herramientas de cálculo — Neuquén</title>
 <style>
+  /* Paleta del sistema de diseño "Dr. Otto Closs" (la misma del calculador de intereses):
+     crema cálido, tinta azul noche, verde azulado (identidad), coral (acento) y sol (resaltador).
+     Sólo tema claro; sin sombras ni degradés. */
   :root{
-    --bg:#f4f6f9; --card:#ffffff; --ink:#1a2230; --muted:#5b6676; --line:#e2e7ee;
-    --brand:#1f5fa8; --brand-ink:#fff; --accent:#0d7d5a; --warn-bg:#fff7e6; --warn-ink:#8a5a00; --warn-line:#f0d089;
-    --th:#eef2f7; --zebra:#f8fafc; --danger:#b3261e;
+    --bg:#f3e9da; --card:#fbf6ee; --field:#fff; --ink:#1c2b3a; --muted:#56606b; --line:#e3d9c9; --line-2:#a39886;
+    --brand:#0b6b63; --brand-2:#08564f; --brand-soft:#d5ebe5; --brand-ink:#fff; --coral:#ee6a43; --sun:#f7c548;
+    --warn-bg:#fae7bc; --warn-ink:#1c2b3a; --warn-line:#f7c548;
+    --th:#f3e9da; --zebra:#f3e9da; --danger:#b3401c; --danger-bg:#fde8df;
+    color-scheme:light;
   }
-  @media (prefers-color-scheme: dark){
-    :root{ --bg:#0f141b; --card:#171e28; --ink:#e7ecf3; --muted:#9aa7b8; --line:#28313d;
-      --brand:#4a90d9; --accent:#3fbd8f; --warn-bg:#2c2410; --warn-ink:#e7c66a; --warn-line:#5a4a1e;
-      --th:#1e2732; --zebra:#141b24; --danger:#e5645c; }
-  }
-  :root[data-theme="dark"]{ --bg:#0f141b; --card:#171e28; --ink:#e7ecf3; --muted:#9aa7b8; --line:#28313d;
-      --brand:#4a90d9; --accent:#3fbd8f; --warn-bg:#2c2410; --warn-ink:#e7c66a; --warn-line:#5a4a1e; --th:#1e2732; --zebra:#141b24; --danger:#e5645c; }
-  :root[data-theme="light"]{ --bg:#f4f6f9; --card:#fff; --ink:#1a2230; --muted:#5b6676; --line:#e2e7ee;
-      --brand:#1f5fa8; --accent:#0d7d5a; --warn-bg:#fff7e6; --warn-ink:#8a5a00; --warn-line:#f0d089; --th:#eef2f7; --zebra:#f8fafc; --danger:#b3261e; }
 
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
   .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
-  header.app{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:14px}
-  header.app h1{font-size:1.5rem;margin:0 0 2px}
+  header.app{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px;background:var(--brand);color:var(--brand-ink);border-radius:24px;padding:20px 24px}
+  header.app h1{font-size:1.5rem;margin:0 0 4px}
+  header.app h1 span{color:var(--brand-soft);font-weight:400}
+  header.app .author{color:var(--brand-soft)}
+  header.app .author b{color:var(--brand-ink)}
   .author{color:var(--muted);font-size:.9rem}
   .author b{color:var(--ink)}
-  .chip{display:inline-block;background:var(--accent);color:#fff;font-size:.72rem;padding:2px 8px;border-radius:999px;font-weight:600}
-  .beta{display:inline-block;background:#e0952b;color:#241500;font-size:.66rem;font-weight:800;letter-spacing:.04em;padding:2px 9px;border-radius:999px;vertical-align:middle;margin-left:8px;text-transform:uppercase}
-  .disclaimer{background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line);border-radius:10px;padding:11px 14px;font-size:.86rem;margin-bottom:18px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 16px 18px;margin-bottom:16px}
+  .chip{display:inline-block;background:var(--brand-soft);color:var(--brand);font-size:.72rem;padding:2px 9px;border-radius:999px;font-weight:700}
+  .version{display:inline-block;background:var(--sun);color:var(--ink);font-size:.72rem;font-weight:750;letter-spacing:.02em;padding:2px 9px;border-radius:999px;vertical-align:middle;margin-left:6px;white-space:nowrap}
+  .disclaimer{background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line);border-radius:8px;padding:11px 14px;font-size:.86rem;margin-bottom:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px 20px 20px;margin-bottom:16px}
   .card h2{font-size:1.02rem;margin:0 0 12px;display:flex;align-items:center;gap:8px}
-  .card h2 .n{background:var(--brand);color:#fff;width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:.8rem;font-weight:700}
+  .card h2 .n{background:var(--brand);color:var(--brand-ink);width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;font-size:.8rem;font-weight:700}
   .hint{color:var(--muted);font-size:.82rem;margin:-4px 0 12px}
+  .hint a{color:var(--brand)}
   .fuente{font-size:.76rem;color:var(--muted);font-style:italic;margin-top:6px;line-height:1.45}
   .fuente b{font-style:normal;color:var(--ink)}
   label{font-size:.82rem;color:var(--muted);display:block;margin-bottom:3px}
-  input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%}
+  input,select{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line-2);border-radius:8px;padding:7px 9px;width:100%}
   input:focus,select:focus{outline:2px solid var(--brand);outline-offset:-1px}
+  input:disabled{background:var(--bg);color:var(--muted)}
   .grid{display:grid;gap:12px}
   .g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
   @media(max-width:640px){.g2,.g3,.g4{grid-template-columns:1fr}}
   .row-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-  button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;font-weight:600}
-  button.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+  button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line-2);background:var(--card);color:var(--ink);padding:8px 14px;font-weight:600}
+  button:hover{border-color:var(--brand);color:var(--brand)}
+  button.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+  button.primary:hover{background:var(--brand-2);border-color:var(--brand-2);color:var(--brand-ink)}
   button.ghost{background:transparent}
   button.mini{padding:4px 9px;font-size:.8rem;font-weight:600}
   button.del{color:var(--danger);border-color:transparent;background:transparent;padding:4px 8px}
   table{width:100%;border-collapse:collapse;font-size:.86rem}
-  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
   th,td{padding:7px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
   th:first-child,td:first-child{text-align:left}
   thead th{background:var(--th);font-size:.78rem;color:var(--muted);position:sticky;top:0}
+  #resInd thead th,#resLRT thead th{background:var(--brand);color:var(--brand-ink)}
   tbody tr:nth-child(even){background:var(--zebra)}
   td input,td select{padding:5px 6px;min-width:96px}
   td.num input{text-align:right}
-  .toggle{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .toggle{display:inline-flex;border:1px solid var(--line-2);border-radius:8px;overflow:hidden}
   .toggle button{border:0;border-radius:0;background:var(--card);padding:7px 14px}
-  .toggle button.on{background:var(--brand);color:#fff}
+  .toggle button.on{background:var(--brand);color:var(--brand-ink)}
   .switch{display:flex;align-items:center;gap:9px;margin-bottom:10px}
-  .tabs{display:flex;gap:4px;margin-bottom:18px;border-bottom:2px solid var(--line);flex-wrap:wrap}
-  .tabs .tab{border:none;background:transparent;border-bottom:3px solid transparent;border-radius:0;padding:10px 16px;color:var(--muted);font-weight:700;margin-bottom:-2px;font-size:.95rem}
-  .tabs .tab.on{color:var(--brand);border-bottom-color:var(--brand)}
   .home-title{font-size:1.1rem;margin:6px 0 14px;color:var(--muted);font-weight:600}
   .home-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   @media(max-width:640px){.home-grid{grid-template-columns:1fr}}
-  .home-card{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:border-color .15s,transform .1s,box-shadow .15s}
-  .home-card:hover{border-color:var(--brand);transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.08)}
-  .home-ico{width:40px;height:40px;border-radius:11px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:1.25rem;font-weight:700}
+  .home-card{text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:22px;cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:border-color .15s,transform .1s;color:inherit;text-decoration:none}
+  .home-card:hover{border-color:var(--brand);transform:translateY(-2px)}
+  .home-ico{width:42px;height:42px;border-radius:8px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-size:1.25rem;font-weight:700}
+  .home-ico.coral{background:var(--coral);color:var(--ink)}
   .home-name{font-size:1.12rem;font-weight:700;color:var(--ink)}
   .home-desc{font-size:.88rem;color:var(--muted);line-height:1.45}
   .home-list{margin:8px 0 0;padding-left:20px;font-size:.85rem;color:var(--muted);line-height:1.5}
@@ -77,50 +80,44 @@
   .home-card:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
   .modhead{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
   .modhead .modtitle{font-size:1.28rem;margin:0}
-  .backbtn{background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-weight:600;color:var(--brand)}
+  .backbtn{background:transparent;border:1px solid var(--line-2);border-radius:8px;padding:6px 12px;font-weight:600;color:var(--brand)}
   .backbtn:hover{border-color:var(--brand)}
   .datefield,.monthfield{cursor:pointer}
-  .dpop{position:absolute;z-index:1000;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 34px rgba(0,0,0,.22);padding:10px;width:286px}
+  .dpop{position:absolute;z-index:1000;background:var(--card);border:1px solid #857a69;border-radius:8px;padding:10px;width:286px}
   .dp-cols{display:flex;gap:8px;margin-bottom:8px}
-  .dp-col{max-height:160px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;padding:4px}
+  .dp-col{max-height:160px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;padding:4px;background:var(--field)}
   .dp-months{flex:0 0 86px} .dp-years{flex:1}
   .dp-mo,.dp-yr{display:block;width:100%;text-align:left;background:transparent;border:none;border-radius:6px;padding:5px 9px;font-size:.84rem;cursor:pointer;color:var(--ink)}
-  .dp-mo:hover,.dp-yr:hover{background:var(--zebra)}
-  .dp-mo.sel,.dp-yr.sel{background:var(--brand);color:#fff}
+  .dp-mo:hover,.dp-yr:hover{background:var(--brand-soft)}
+  .dp-mo.sel,.dp-yr.sel{background:var(--brand);color:var(--brand-ink)}
   .dp-dow{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px}
   .dp-dow span{text-align:center;font-size:.7rem;color:var(--muted);font-weight:700}
   .dp-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
   .dp-day{background:transparent;border:1px solid transparent;border-radius:6px;padding:6px 0;font-size:.82rem;cursor:pointer;color:var(--ink)}
   .dp-day:hover{border-color:var(--brand)}
-  .dp-day.sel{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .dp-day.sel{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
   .switch input{width:auto}
   .opt-body{display:none;padding-top:6px} .opt-body.show{display:block}
   /* Resultados */
-  #resultado{display:none}
   .cards-res{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
   @media(max-width:640px){.cards-res{grid-template-columns:repeat(2,1fr)}}
-  .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}
   .kpi .l{font-size:.76rem;color:var(--muted)} .kpi .v{font-size:1.15rem;font-weight:700;margin-top:3px}
-  .kpi.total{background:var(--brand);color:#fff;border-color:var(--brand)} .kpi.total .l{color:#dce9f7}
+  .kpi.total{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)} .kpi.total .l{color:var(--brand-soft)}
   .kpi.selectable{cursor:pointer} .kpi.selectable:hover{border-color:var(--brand)}
   .formula-box{background:var(--zebra);border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:8px;padding:10px 12px;font-size:.87rem;line-height:1.6;margin-bottom:14px}
-  tfoot td{font-weight:700;background:var(--th);border-top:2px solid var(--brand)}
-  .err{background:#fdecea;color:var(--danger);border:1px solid var(--danger);border-radius:8px;padding:10px 12px;margin-bottom:12px}
-  .avisos{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
-  .av{border-radius:8px;padding:8px 11px;font-size:.85rem;border:1px solid}
-  .av-error{background:#fdecea;color:var(--danger);border-color:var(--danger)}
-  .av-aviso{background:var(--warn-bg);color:var(--warn-ink);border-color:var(--warn-line)}
-  .av-info{background:var(--zebra);color:var(--muted);border-color:var(--line)}
+  tfoot td{font-weight:700;background:var(--brand-soft);border-top:2px solid var(--brand)}
+  .err{background:var(--danger-bg);color:var(--danger);border:1px solid var(--danger);border-radius:8px;padding:10px 12px;margin-bottom:12px}
   .src{color:var(--muted);font-size:.78rem;margin-top:10px}
-  .themebtn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;font-size:.8rem}
-  details.detalle{margin-top:14px} details.detalle summary{cursor:pointer;font-weight:600;color:var(--brand)}
   .printonly{display:none}
   @media print{
     body{background:#fff;color:#000} .wrap{max-width:100%} .noprint{display:none!important}
-    .card{border:none;padding:0;margin-bottom:14px} .tbl-wrap{border:none}
-    thead th{position:static;background:#eee} tfoot td{background:#eee}
+    .card{border:none;padding:0;margin-bottom:14px;background:#fff} .tbl-wrap{border:none;background:#fff}
+    thead th,#resInd thead th,#resLRT thead th{position:static;background:#eee;color:#000}
+    tfoot td{background:#eee;border-top-color:#555} tbody tr:nth-child(even){background:#fff}
+    .formula-box{background:#fff;border-left-color:#555}
     .printonly{display:block!important}
-    #resultado{display:block!important} #resInd{display:block!important} #resLRT{display:block!important}
+    #resInd{display:block!important} #resLRT{display:block!important}
   }
 </style>
 </head>
@@ -129,35 +126,35 @@
 
   <header class="app noprint">
     <div>
-      <h1>Herramientas de cálculo <span style="color:var(--muted);font-weight:400">— Neuquén</span></h1>
+      <h1>Herramientas de cálculo <span>— Neuquén</span></h1>
       <div class="author"><b id="autor">Otto Closs</b> · <span id="rol">Defensor Público Civil de Neuquén</span> · <span class="chip">Aporte abierto a la matrícula</span></div>
     </div>
-    <button class="themebtn noprint" id="theme">◐ Tema</button>
   </header>
 
   <div class="disclaimer noprint">
     <b>Herramienta auxiliar de cálculo.</b> El resultado es orientativo: cada profesional debe <b>verificar la planilla</b> que presenta y es responsable de ella. No constituye asesoramiento ni liquidación oficial. Método calibrado contra el calculador oficial del Poder Judicial de Neuquén; tasas del Banco de la Provincia del Neuquén y del Banco de la Nación Argentina (BNA), tomadas del Gabinete Técnico Contable del Poder Judicial de Neuquén; e índice RIPTE, que es un índice <b>nacional</b> publicado por la Seguridad Social de la Nación (el GTC solo lo republica).
   </div>
 
-  <div class="fuente noprint" style="margin:-10px 0 18px;padding:9px 13px;background:var(--zebra);border-radius:9px">
+  <div class="fuente noprint" style="margin:-10px 0 18px;padding:9px 13px;background:var(--card);border:1px solid var(--line);border-radius:8px">
     <b>Bases de datos actualizadas:</b> tasas de interés hasta <b>diciembre 2026</b> · índice <b>RIPTE</b> hasta <b>septiembre 2026</b>. Fuentes: tasas — Gabinete Técnico Contable del Poder Judicial de Neuquén; RIPTE — índice nacional (Seguridad Social de la Nación).<br><b>Última actualización: 04/12/2026.</b> Los valores del último mes publicado son provisorios: la fuente puede corregirlos al cerrar el mes.
   </div>
 
   <div id="home" class="noprint">
     <h2 class="home-title">¿Qué querés calcular?</h2>
     <div class="home-grid">
-      <div class="home-card" data-go="intereses" role="button" tabindex="0">
-        <div class="home-ico">$</div>
-        <div class="home-name">Calculador de intereses</div>
+      <a class="home-card" href="intereses.html">
+        <div class="home-ico coral">%</div>
+        <div class="home-name">Calculador de intereses <span class="version">versión 2.0</span></div>
         <ul class="home-list">
           <li>Intereses en <b>alimentos</b> (cuota alimentaria)</li>
           <li>Intereses en <b>civil / daños y perjuicios</b></li>
           <li>Intereses en <b>accidentes de trabajo / enfermedad profesional (LRT)</b></li>
+          <li><b>Carga mes por mes</b>, con el estado de cada cuota y el resultado en vivo</li>
           <li>Presets oficiales de tasas: "Casas" (alimentos y civil) y "Trotelli" (LRT)</li>
-          <li>Pagos parciales (art. 903), capitalización (art. 770) y adicional (art. 552)</li>
-          <li>Planilla desglosada y PDF para adjuntar al expediente</li>
+          <li>Pagos (arts. 900-903), capitalización (art. 770) y adicional (art. 552)</li>
+          <li>Planilla por cuota o por mes, en PDF y Excel, para adjuntar al expediente</li>
         </ul>
-      </div>
+      </a>
       <div class="home-card" data-go="indemnizacion" role="button" tabindex="0">
         <div class="home-ico">§</div>
         <div class="home-name">Cálculo de indemnización</div>
@@ -171,134 +168,6 @@
       </div>
     </div>
   </div>
-
-  <div id="tabIntereses" style="display:none">
-  <div class="modhead noprint"><button class="backbtn" data-home>← Inicio</button><h2 class="modtitle">Calculador de intereses</h2></div>
-  <div class="switch noprint" style="margin-bottom:14px">
-    <span style="font-weight:600">Materia:</span>
-    <div class="toggle" id="selMateria">
-      <button data-mat="alimentos" class="on">Alimentos</button>
-      <button data-mat="civil">Civil / Daños</button>
-      <button data-mat="lrt">Accidentes (LRT)</button>
-    </div>
-  </div>
-
-  <div id="lrtNota" class="disclaimer noprint" style="display:none;font-size:.82rem">
-    <b>Accidentes de trabajo / enfermedad profesional (LRT) — "Trotelli", Ac. 1/2025 TSJ:</b> tramos <b>TNA Banco Nación</b> (previo a 2021, sugerida y editable) → <b>TEA Sucursales</b> (01/01/2021–31/03/2024) → <b>TNA Banco Nación</b> (desde 01/04/2024). La serie de TNA BNA proviene de la <b>fuente oficial</b>: Gabinete Técnico Contable del Poder Judicial de Neuquén (ripte.agjusneuquen.gob.ar/tasas). Igual conviene un control puntual antes de presentar.
-  </div>
-
-  <!-- 1. CUOTAS / CAPITAL -->
-  <div class="card noprint">
-    <h2><span class="n">1</span> <span id="sec1titulo">Cuotas devengadas</span></h2>
-    <div class="switch" id="modoCuotaWrap">
-      <span style="font-size:.82rem;color:var(--muted)">Tipo de cuota:</span>
-      <div class="toggle" id="modoCuota">
-        <button data-m="fija" class="on">Suma fija</button>
-        <button data-m="pct">% sobre base neta</button>
-      </div>
-    </div>
-    <div id="genWrap">
-      <div class="hint">Agregá <b>uno o más períodos</b>. Si la cuota fija cambió en el tiempo, cargá un período por cada monto (ej. ene–jun a $50.000, jul–dic a $65.000). El <b>"Hasta" es la fecha de corte exacta</b> (elegís el día, ej. 27/07/2026): genera cuotas hasta ese mes y calcula el interés hasta ese día. En modo porcentaje, después completá la <b>base neta de cada mes</b>.</div>
-      <div class="grid g4">
-        <div id="genMontoWrap"><label>Cuota mensual ($)</label><input id="genMonto" type="number" value="100000"></div>
-        <div id="genBaseWrap" style="display:none"><label>Base neta ($) — editable por mes</label><input id="genBase" type="number" value="0"></div>
-        <div id="genPctWrap" style="display:none"><label>Porcentaje (%)</label><input id="genPct" type="number" value="20"></div>
-        <div><label>Día de vencimiento</label><input id="genDia" type="number" value="11" min="1" max="31"></div>
-        <div><label>Desde (mes)</label><input id="genDesde" type="text" readonly class="monthfield" placeholder="AAAA-MM" value="2023-01"></div>
-        <div><label>Hasta (fecha de corte)</label><input id="genHasta" type="text" readonly class="datefield" placeholder="AAAA-MM-DD" value="2023-06-30"></div>
-      </div>
-      <div class="row-actions"><button class="primary" id="btnGen">Agregar período</button></div>
-    </div>
-    <div class="row-actions">
-      <button class="ghost" id="btnAddCuota">+ Agregar mes suelto</button>
-      <button class="ghost" id="btnClearCuotas">Vaciar todo</button>
-    </div>
-    <div class="tbl-wrap" style="margin-top:12px"><table id="tCuotas"></table></div>
-    <div class="hint" style="margin-top:8px" id="hintMora">Cada cuota devenga intereses desde su <b>mora</b> (día 11 por defecto, editable por fila). Agregar un período que solape meses ya cargados los reemplaza.</div>
-    <div class="fuente" id="fuenteSec1"><b>Criterio:</b> cómputo y mora según el modelo de planilla del Poder Judicial de Neuquén; intereses sobre alimentos = art. 552 CCyC. Imputación de pagos = arts. 900-903 CCyC. Capitalización = art. 770 CCyC.</div>
-  </div>
-
-  <!-- 2. PAGOS -->
-  <div class="card noprint">
-    <h2><span class="n">2</span> <span id="sec2titulo">Pagos del alimentante</span></h2>
-    <div class="hint">Pagos totales o parciales, con su fecha. Se imputan primero a intereses y luego a capital (art. 903 CCyC), a la deuda más antigua primero.</div>
-    <div class="tbl-wrap"><table id="tPagos"></table></div>
-    <div class="row-actions"><button class="ghost" id="btnAddPago">+ Agregar pago</button></div>
-  </div>
-
-  <!-- 3. TASAS -->
-  <div class="card noprint">
-    <h2><span class="n">3</span> Tasas de interés por tramos</h2>
-    <div class="hint">Preset <b>"Casas"</b> (Ac. 15/2025 TSJ Neuquén): descuento de documentos BPN hasta 31/12/2020, TEA Sucursales del 01/01/2021 al 31/03/2024, Activa BPN desde 01/04/2024. Podés editar los tramos o agregar una tasa convencional.</div>
-    <div class="tbl-wrap"><table id="tTramos"></table></div>
-    <div class="row-actions">
-      <button class="ghost" id="btnAddTramo">+ Agregar tramo</button>
-      <button class="ghost" id="btnResetTramos">Restaurar preset "Casas" (Ac. 15/2025)</button>
-    </div>
-    <div class="fuente"><b>Fuente de las tasas:</b> Poder Judicial de Neuquén — Gabinete Técnico Contable. Tasas BPN (TEA Sucursales, Activa, etc.): cintereses.agjusneuquen.gob.ar · TNA Banco Nación: ripte.agjusneuquen.gob.ar/tasas. <b>Series actualizadas hasta diciembre 2026.</b><br><b>Criterio (fallos):</b> alimentos y civil/daños = "Casas" (Ac. 15/2025 TSJ Neuquén) · accidentes de trabajo (LRT) = "Trotelli" (Ac. Plenario 1/2025 TSJ Neuquén).</div>
-  </div>
-
-  <!-- 4. OPCIONES -->
-  <div class="card noprint">
-    <h2><span class="n">4</span> Opciones</h2>
-    <div class="grid g3">
-      <div><label>Fecha de corte</label><input id="corte" type="text" readonly class="datefield" placeholder="AAAA-MM-DD"></div>
-      <div><label>Carátula (opcional)</label><input id="caratula" type="text" placeholder="Autos / partes"></div>
-      <div><label>Expediente (opcional)</label><input id="expte" type="text" placeholder="Nº"></div>
-    </div>
-
-    <div style="margin-top:14px">
-      <div class="switch"><input type="checkbox" id="capOn"><label for="capOn" style="margin:0;color:var(--ink)">Capitalizar intereses (anatocismo, art. 770 CCyC)</label></div>
-      <div class="opt-body" id="capBody">
-        <label>Fechas de capitalización (hitos), separadas por coma — ej. notificación de demanda, liquidación aprobada</label>
-        <input id="capHitos" type="text" placeholder="15/06/2023, 01/03/2024">
-      </div>
-    </div>
-
-    <div style="margin-top:10px" id="adic552Wrap">
-      <div class="switch"><input type="checkbox" id="adicOn"><label for="adicOn" style="margin:0;color:var(--ink)">Adicionar interés reforzado dispuesto judicialmente (art. 552 in fine)</label></div>
-      <div class="opt-body" id="adicBody">
-        <div class="grid g4">
-          <div><label>Tipo</label><select id="adicTipo"><option value="anual">Tasa anual (TNA/TEA)</option><option value="mensual_fija">Tasa mensual</option></select></div>
-          <div><label>Valor (%)</label><input id="adicValor" type="number" value="0"></div>
-          <div><label>Desde (opcional)</label><input id="adicDesde" type="text" readonly class="datefield" placeholder="AAAA-MM-DD"></div>
-          <div><label>Hasta (opcional)</label><input id="adicHasta" type="text" readonly class="datefield" placeholder="AAAA-MM-DD"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="row-actions noprint" style="margin-bottom:22px">
-    <button class="primary" id="btnCalcular" style="font-size:1.02rem;padding:11px 22px">Calcular liquidación</button>
-  </div>
-
-  <!-- RESULTADO -->
-  <div id="resultado" class="card">
-    <div id="errBox"></div>
-    <div id="avisos" class="noprint"></div>
-    <div class="row-actions noprint" style="justify-content:flex-end;margin:0 0 12px">
-      <button class="ghost" id="btnCSV">Exportar CSV</button>
-      <button class="ghost" id="btnPrint">Imprimir / PDF</button>
-    </div>
-    <div id="printTitulo" class="printonly"><h2 style="text-align:center;margin:0 0 8px">Liquidación de intereses sobre cuota alimentaria</h2></div>
-    <div id="cabRes" style="margin-bottom:10px"></div>
-    <div class="cards-res noprint" id="kpis"></div>
-
-    <h2 style="font-size:1rem">Planilla por período</h2>
-    <div class="tbl-wrap"><table id="tSalida"></table></div>
-    <div id="printTotal" class="printonly" style="margin-top:12px;font-size:1rem"></div>
-
-    <details class="detalle noprint">
-      <summary>Ver detalle del cálculo (devengamientos día por día)</summary>
-      <div class="tbl-wrap" style="margin-top:10px"><table id="tDetalle"></table></div>
-    </details>
-
-    <div class="src">
-      Fuente de tasas: Poder Judicial de Neuquén — Gabinete Técnico Contable (cintereses.agjusneuquen.gob.ar), <b>actualizadas hasta diciembre 2026</b>. Método calibrado al centavo contra el calculador oficial. Fórmula: interés del mes = capital × tasa mensual × (días del segmento ÷ días del mes); interés simple, sin capitalizar salvo hito del art. 770.
-    </div>
-  </div>
-
-  </div><!-- /tabIntereses -->
 
   <div id="tabIndemnizacion" style="display:none">
     <div class="modhead noprint"><button class="backbtn" data-home>← Inicio</button><h2 class="modtitle">Cálculo de indemnización</h2></div>
@@ -396,7 +265,7 @@
             <button data-s="fallecimiento">Fallecimiento</button>
           </div>
         </div>
-        <div class="hint" id="hintLRT">Prestación = <b>53 × Ingreso Base × (65 / edad) × % incapacidad</b>. Criterio <b>"Méndez"</b> (Ac. Pleno 14/24 TSJ Neuquén). El interés posterior (PMI → corte) se calcula en la solapa <b>Intereses</b>, materia <b>LRT</b>.</div>
+        <div class="hint" id="hintLRT">Prestación = <b>53 × Ingreso Base × (65 / edad) × % incapacidad</b>. Criterio <b>"Méndez"</b> (Ac. Pleno 14/24 TSJ Neuquén). El interés posterior (PMI → corte) se calcula en el <a href="intereses.html#lrt">calculador de intereses</a>, materia <b>LRT</b>.</div>
         <div class="grid g4">
           <div><label>Edad a la PMI</label><input id="lEdad" type="number" value="40"></div>
           <div id="grpIncap"><label>% de incapacidad</label><input id="lIncap" type="number" value="50"></div>
@@ -439,7 +308,7 @@
         <div id="formulaLRT" class="formula-box"></div>
         <div id="printTotalLRT" class="printonly" style="font-size:1.05rem;margin:6px 0"></div>
         <div id="ibDetLRT"></div>
-        <div class="src">Prestación art. 14.2.a LRT (53 × IB × 65/edad × %incap; +20 % art. 3 Ley 26773; mínimo = piso SRT). IB del art. 12.1 actualizado por RIPTE <b>solo hasta la PMI</b> (índice nacional de la Seguridad Social; valores tomados del GTC de Neuquén, <b>actualizado hasta septiembre 2026</b>). Criterio "Méndez" (Ac. Pleno 14/24 TSJ Neuquén). El interés (art. 12, incs. 2 y 3) se calcula aparte, en la materia LRT del módulo de intereses (Trotelli).</div>
+        <div class="src">Prestación art. 14.2.a LRT (53 × IB × 65/edad × %incap; +20 % art. 3 Ley 26773; mínimo = piso SRT). IB del art. 12.1 actualizado por RIPTE <b>solo hasta la PMI</b> (índice nacional de la Seguridad Social; valores tomados del GTC de Neuquén, <b>actualizado hasta septiembre 2026</b>). Criterio "Méndez" (Ac. Pleno 14/24 TSJ Neuquén). El interés (art. 12, incs. 2 y 3) se calcula aparte, en la materia LRT del calculador de intereses (Trotelli).</div>
       </div>
     </div>
   </div><!-- /tabIndemnizacion -->
@@ -449,324 +318,8 @@
   </footer>
 </div>
 
-<script src="src/engine.js"></script>
 <script src="src/indemnizacion.js"></script>
 <script src="data/tasas.js"></script>
-<script>
-(function(){
-  var E = window.LiquidadorEngine, TASAS = window.TASAS, S = TASAS.series;
-  var fmt = E.formatearMoneda;
-  var $ = function(id){return document.getElementById(id)};
-
-  // ---------- Estado ----------
-  var modoCuota = 'fija';
-  var materia = 'alimentos';   // 'alimentos' | 'civil'
-  var cuotas = [];   // {fecha, base, pct, asign, monto}
-  var pagos = [];    // {fecha, monto}
-  var PRESET = function(mat){
-    if(mat==='lrt') return [
-      {sel:'TNA_BNA',  desde:'2015-01-01', hasta:'2020-12-31', valor:0, etiqueta:'TNA Banco Nación (previo a 2021 — tasa legal art. 12.3 LRT; editable, p. ej. a Activa/descuento BPN)'},
-      {sel:'TEA_Prop', desde:'2021-01-01', hasta:'2024-03-31', valor:0, etiqueta:'TEA Sucursales (Trotelli, Ac. 1/2025 TSJ)'},
-      {sel:'TNA_BNA',  desde:'2024-04-01', hasta:'',           valor:0, etiqueta:'TNA Banco Nación (Trotelli, Ac. 1/2025 TSJ)'}
-    ];
-    return [
-      {sel:'Activa',   desde:'2000-01-01', hasta:'2020-12-31', valor:0, etiqueta:'Descuento documentos BPN (previo a 2021 — Di Luca / Casas Ac. 15/2025 TSJ)'},
-      {sel:'TEA_Prop', desde:'2021-01-01', hasta:'2024-03-31', valor:0, etiqueta:'TEA Sucursales (Casas, Ac. 15/2025 TSJ)'},
-      {sel:'Activa',   desde:'2024-04-01', hasta:'',           valor:0, etiqueta:'Activa BPN (Casas, Ac. 15/2025 TSJ)'}
-    ];
-  };
-  var tramos = PRESET('alimentos');
-
-  var SERIES_OPT = [
-    ['TEA_Prop','TEA Sucursales'],['Activa','Activa BPN'],['TNA_BNA','TNA Banco Nación'],['Promedio','Promedio'],
-    ['Pasiva','Pasiva'],['TNA','TNA BPN'],['conv_anual','Convencional (anual %)'],['conv_mensual','Convencional (mensual %)']
-  ];
-
-  // ---------- Tema ----------
-  $('theme').onclick=function(){
-    var r=document.documentElement, cur=r.getAttribute('data-theme');
-    var dark = cur ? cur==='dark' : matchMedia('(prefers-color-scheme:dark)').matches;
-    r.setAttribute('data-theme', dark?'light':'dark');
-  };
-
-  // ---------- Cuotas ----------
-  function renderCuotas(){
-    if(materia==='civil'||materia==='lrt') return renderCapitales();
-    var pct = modoCuota==='pct';
-    var head = '<thead><tr><th>Período (mora)</th>'+
-      (pct?'<th>Base neta ($)</th><th>%</th><th>Asignaciones ($)</th>':'')+
-      '<th>Cuota devengada ($)</th><th></th></tr></thead>';
-    var body='<tbody>';
-    cuotas.forEach(function(c,i){
-      body+='<tr><td><input type="text" readonly class="datefield" placeholder="AAAA-MM-DD" data-i="'+i+'" data-f="fecha" value="'+(c.fecha||'')+'"></td>';
-      if(pct){
-        body+='<td class="num"><input type="number" data-i="'+i+'" data-f="base" value="'+(c.base||0)+'"></td>';
-        body+='<td class="num"><input type="number" data-i="'+i+'" data-f="pct" value="'+(c.pct||0)+'"></td>';
-        body+='<td class="num"><input type="number" data-i="'+i+'" data-f="asign" value="'+(c.asign||0)+'"></td>';
-        body+='<td class="num calc">'+fmt(montoCuota(c))+'</td>';
-      } else {
-        body+='<td class="num"><input type="number" data-i="'+i+'" data-f="monto" value="'+(c.monto||0)+'"></td>';
-      }
-      body+='<td><button class="del" data-del="'+i+'">✕</button></td></tr>';
-    });
-    body+='</tbody>';
-    $('tCuotas').innerHTML=head+body;
-    bindTable('tCuotas', cuotas, renderCuotas);
-  }
-  function montoCuota(c){ return (materia!=='civil' && modoCuota==='pct') ? (Number(c.base||0)*Number(c.pct||0)/100 + Number(c.asign||0)) : Number(c.monto||0); }
-
-  function renderCapitales(){
-    var head='<thead><tr><th>Fecha de mora</th><th>Concepto (opcional)</th><th>Monto / capital ($)</th><th></th></tr></thead>';
-    var body='<tbody>';
-    cuotas.forEach(function(c,i){
-      body+='<tr><td><input type="text" readonly class="datefield" placeholder="AAAA-MM-DD" data-i="'+i+'" data-f="fecha" value="'+(c.fecha||'')+'"></td>'+
-        '<td><input type="text" data-i="'+i+'" data-f="etiqueta" value="'+esc(c.etiqueta||'')+'" placeholder="rubro / capital" style="min-width:150px"></td>'+
-        '<td class="num"><input type="number" data-i="'+i+'" data-f="monto" value="'+(c.monto||0)+'"></td>'+
-        '<td><button class="del" data-del="'+i+'">✕</button></td></tr>';
-    });
-    if(!cuotas.length) body+='<tr><td colspan="4" style="color:var(--muted)">Agregá el capital (o los rubros) con su fecha de mora.</td></tr>';
-    body+='</tbody>';
-    $('tCuotas').innerHTML=head+body;
-    bindTable('tCuotas', cuotas, renderCuotas);
-  }
-
-  $('modoCuota').onclick=function(e){
-    var b=e.target.closest('button'); if(!b)return;
-    modoCuota=b.dataset.m;
-    [].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});
-    $('genMontoWrap').style.display = modoCuota==='fija'?'':'none';
-    $('genBaseWrap').style.display = modoCuota==='pct'?'':'none';
-    $('genPctWrap').style.display = modoCuota==='pct'?'':'none';
-    // Conservar fechas al cambiar de modo, arrastrando el monto efectivo
-    cuotas = cuotas.map(function(c){
-      if(modoCuota==='pct') return {fecha:c.fecha, base:(c.base!=null?c.base:0), pct:(c.pct!=null?c.pct:0), asign:(c.asign!=null?c.asign:0)};
-      return {fecha:c.fecha, monto:(c.monto!=null?c.monto:(Number(c.base||0)*Number(c.pct||0)/100+Number(c.asign||0)))};
-    });
-    renderCuotas();
-  };
-  function setMateria(m){
-    materia=m; var capMode=(m==='civil'||m==='lrt');   // modelo "capital / rubros"
-    if(capMode){
-      modoCuota='fija';
-      cuotas=cuotas.map(function(c){return {fecha:c.fecha, monto:(c.monto!=null?c.monto:(Number(c.base||0)*Number(c.pct||0)/100+Number(c.asign||0))), etiqueta:c.etiqueta};});
-      $('adicOn').checked=false; $('adicBody').classList.remove('show');
-      [].forEach.call($('modoCuota').children,function(x){x.classList.toggle('on',x.dataset.m==='fija')});
-    }
-    $('modoCuotaWrap').style.display = capMode?'none':'';
-    $('genWrap').style.display = capMode?'none':'';
-    $('adic552Wrap').style.display = capMode?'none':'';
-    $('hintMora').style.display = capMode?'none':'';
-    $('lrtNota').style.display = (m==='lrt')?'':'none';
-    $('sec1titulo').textContent = capMode?'Capital / rubros':'Cuotas devengadas';
-    $('sec2titulo').textContent = capMode?'Pagos a cuenta':'Pagos del alimentante';
-    $('btnAddCuota').textContent = capMode?'+ Agregar capital / rubro':'+ Agregar mes suelto';
-    [].forEach.call($('selMateria').children,function(x){x.classList.toggle('on',x.dataset.mat===m)});
-    tramos = PRESET(m); renderTramos();   // cada materia trae su propio preset de tasas
-    renderCuotas();
-  }
-  $('selMateria').onclick=function(e){ var b=e.target.closest('button'); if(b) setMateria(b.dataset.mat); };
-
-  $('btnGen').onclick=function(){
-    var d=$('genDesde').value, h=$('genHasta').value, dia=+$('genDia').value||11;
-    if(!d||!h){alert('Completá el "Desde (mes)" y el "Hasta (fecha de corte)".');return;}
-    var nuevas;
-    try{ nuevas=E.generarCuotas({montoMensual:0, dia:dia, desde:d, hasta:h.slice(0,7)}); }
-    catch(e){ alert(e.message); return; }
-    if(/^\d{4}-\d{2}-\d{2}$/.test(h)) $('corte').value=h;   // el "hasta" fija la fecha de corte (día exacto)
-    var meses={}; nuevas.forEach(function(x){ meses[x.fecha.slice(0,7)]=1; });
-    // Reemplazar cualquier fila existente dentro del rango (evita duplicar meses)
-    cuotas = cuotas.filter(function(c){ return !(c.fecha && meses[c.fecha.slice(0,7)]); });
-    nuevas.forEach(function(x){
-      if(modoCuota==='pct') cuotas.push({fecha:x.fecha, base:+$('genBase').value||0, pct:+$('genPct').value||0, asign:0});
-      else cuotas.push({fecha:x.fecha, monto:+$('genMonto').value||0});
-    });
-    cuotas.sort(function(a,b){ return (a.fecha||'').localeCompare(b.fecha||''); });
-    renderCuotas();
-  };
-  $('btnAddCuota').onclick=function(){ cuotas.push((materia==='civil'||materia==='lrt')?{fecha:'',monto:0,etiqueta:''}:(modoCuota==='pct'?{fecha:'',base:0,pct:0,asign:0}:{fecha:'',monto:0})); renderCuotas(); };
-  $('btnClearCuotas').onclick=function(){ cuotas=[]; renderCuotas(); };
-
-  // ---------- Pagos ----------
-  function renderPagos(){
-    var h='<thead><tr><th>Fecha</th><th>Monto ($)</th><th></th></tr></thead><tbody>';
-    pagos.forEach(function(p,i){
-      h+='<tr><td><input type="text" readonly class="datefield" placeholder="AAAA-MM-DD" data-i="'+i+'" data-f="fecha" value="'+(p.fecha||'')+'"></td>'+
-         '<td class="num"><input type="number" data-i="'+i+'" data-f="monto" value="'+(p.monto||0)+'"></td>'+
-         '<td><button class="del" data-del="'+i+'">✕</button></td></tr>';
-    });
-    if(!pagos.length) h+='<tr><td colspan="3" style="color:var(--muted)">Sin pagos cargados.</td></tr>';
-    h+='</tbody>';
-    $('tPagos').innerHTML=h;
-    bindTable('tPagos', pagos, renderPagos);
-  }
-  $('btnAddPago').onclick=function(){ pagos.push({fecha:'',monto:0}); renderPagos(); };
-
-  // ---------- Tramos ----------
-  function renderTramos(){
-    var h='<thead><tr><th>Desde</th><th>Hasta</th><th>Tasa</th><th>Valor % (si convencional)</th><th>Etiqueta</th><th></th></tr></thead><tbody>';
-    tramos.forEach(function(t,i){
-      var opts=SERIES_OPT.map(function(o){return '<option value="'+o[0]+'"'+(t.sel===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('');
-      var conv = (t.sel==='conv_anual'||t.sel==='conv_mensual');
-      h+='<tr><td><input type="text" readonly class="datefield" placeholder="AAAA-MM-DD" data-i="'+i+'" data-f="desde" value="'+(t.desde||'')+'"></td>'+
-         '<td><input type="text" readonly class="datefield" placeholder="AAAA-MM-DD" data-i="'+i+'" data-f="hasta" value="'+(t.hasta||'')+'"></td>'+
-         '<td><select data-i="'+i+'" data-f="sel">'+opts+'</select></td>'+
-         '<td class="num"><input type="number" data-i="'+i+'" data-f="valor" value="'+(t.valor||0)+'"'+(conv?'':' disabled')+'></td>'+
-         '<td><input type="text" data-i="'+i+'" data-f="etiqueta" value="'+(t.etiqueta||'')+'" style="min-width:130px"></td>'+
-         '<td><button class="del" data-del="'+i+'">✕</button></td></tr>';
-    });
-    h+='</tbody>';
-    $('tTramos').innerHTML=h;
-    bindTable('tTramos', tramos, renderTramos);
-  }
-  $('btnAddTramo').onclick=function(){ tramos.push({sel:'conv_anual',desde:'',hasta:'',valor:0,etiqueta:'Convencional'}); renderTramos(); };
-  $('btnResetTramos').onclick=function(){ tramos=PRESET(materia); renderTramos(); };
-
-  // ---------- Binding genérico de tablas editables ----------
-  function bindTable(id, arr, rerender){
-    var t=$(id);
-    t.querySelectorAll('input,select').forEach(function(el){
-      el.onchange=function(){
-        var i=+el.dataset.i, f=el.dataset.f;
-        arr[i][f] = (el.type==='number')?(+el.value):el.value;
-        if(f==='sel'){ rerender(); return; } // tramos: habilita/deshabilita el valor
-        if(id==='tCuotas' && modoCuota==='pct' && (f==='base'||f==='pct'||f==='asign')){
-          var cell=el.closest('tr').querySelector('td.calc');   // recalcular sin re-render (conserva foco)
-          if(cell) cell.textContent = fmt(montoCuota(arr[i]));
-        }
-      };
-    });
-    t.querySelectorAll('[data-del]').forEach(function(b){
-      b.onclick=function(){ arr.splice(+b.dataset.del,1); rerender(); };
-    });
-  }
-
-  // ---------- Opciones toggles ----------
-  $('capOn').onchange=function(){ $('capBody').classList.toggle('show',this.checked); };
-  $('adicOn').onchange=function(){ $('adicBody').classList.toggle('show',this.checked); };
-
-  // ---------- Construir input y calcular ----------
-  function tramoEngine(t){
-    if(t.sel==='conv_anual') return {modo:'anual', valor:+t.valor, desde:t.desde, hasta:t.hasta||null, etiqueta:t.etiqueta};
-    if(t.sel==='conv_mensual') return {modo:'mensual_fija', valor:+t.valor, desde:t.desde, hasta:t.hasta||null, etiqueta:t.etiqueta};
-    return {modo:'serie', serie:t.sel, desde:t.desde, hasta:t.hasta||null, etiqueta:t.etiqueta};
-  }
-
-  function hoyLocal(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
-  function mostrarAvisos(lista){
-    var orden={error:0,aviso:1,info:2}, ico={error:'⛔',aviso:'⚠',info:'ℹ'};
-    lista=lista.slice().sort(function(a,b){return orden[a.nivel]-orden[b.nivel];});
-    $('avisos').innerHTML = lista.length ? '<div class="avisos">'+lista.map(function(a){
-      return '<div class="av av-'+a.nivel+'">'+ico[a.nivel]+' '+esc(a.texto)+'</div>';}).join('')+'</div>' : '';
-  }
-
-  $('btnCalcular').onclick=function(){
-    $('errBox').innerHTML=''; $('avisos').innerHTML='';
-    try{
-      var cs = cuotas.filter(function(c){return c.fecha}).map(function(c){return {fecha:c.fecha, monto:montoCuota(c), etiqueta:(c.etiqueta||c.fecha)}});
-      if(!cs.length) throw new Error('Cargá al menos una fila con fecha y monto.');
-      var input = {
-        series:S,
-        cuotas: cs,
-        pagos: pagos.filter(function(p){return p.fecha && +p.monto>0}).map(function(p){return {fecha:p.fecha, monto:+p.monto}}),
-        tramos: tramos.filter(function(t){return t.desde}).map(tramoEngine),
-        fechaCorte: $('corte').value
-      };
-      if(!input.fechaCorte) throw new Error('Indicá la fecha de corte.');
-      if($('capOn').checked){
-        var hitos=($('capHitos').value||'').split(',').map(function(s){return s.trim()}).filter(Boolean);
-        input.capitalizacion={activada:true, hitos:hitos};
-      }
-      if($('adicOn').checked){
-        input.adicional={activada:true, modo:$('adicTipo').value, valor:+$('adicValor').value||0,
-          desde:$('adicDesde').value||null, hasta:$('adicHasta').value||null};
-      }
-      mostrarAvisos(E.revisar(input, hoyLocal()));
-      var res = E.liquidar(input);
-      window.__ULT = {res:res, input:input};
-      pintar(res);
-    }catch(err){
-      $('resultado').style.display='block';
-      $('errBox').innerHTML='<div class="err">⚠ '+err.message+'</div>';
-      $('kpis').innerHTML=''; $('tSalida').innerHTML=''; $('tDetalle').innerHTML=''; $('cabRes').innerHTML='';
-    }
-  };
-
-  // ---------- Planilla por período (mensual) ----------
-  function planillaMensual(res){
-    var map={}, order=[];
-    function get(m){ if(!map[m]){map[m]={mes:m,cuota:0,pagos:0,interes:0,cap:0,intAc:0};order.push(m);} return map[m]; }
-    res.filas.forEach(function(f){
-      if(f.tipo==='devengamiento'){var r=get(f.mes); r.interes+=f.interesSegmento; r.cap=f.capital; r.intAc=f.interes;}
-      else{ var m=(f.fecha||'').slice(0,7); if(!m)return; var r=get(m);
-        if(f.tipo==='cuota') r.cuota+=f.monto;
-        if(f.tipo==='pago') r.pagos+=f.pago;
-        r.cap=f.capital; r.intAc=f.interes; }
-    });
-    return order.sort().map(function(m){return map[m];});
-  }
-  function mesLargo(m){var p=m.split('-');return ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][+p[1]-1]+'/'+p[0];}
-
-  function pintar(res){
-    $('resultado').style.display='block';
-    $('printTitulo').firstElementChild.textContent = materia==='alimentos' ? 'Liquidación de intereses sobre cuota alimentaria' : (materia==='lrt' ? 'Liquidación de intereses — accidente de trabajo (LRT)' : 'Liquidación de intereses');
-    var cab='';
-    if($('caratula').value) cab+='<b>Autos:</b> '+esc($('caratula').value)+'  ';
-    if($('expte').value) cab+='<b>Expte.:</b> '+esc($('expte').value)+'  ';
-    cab+='<b>Corte:</b> '+res.fechaCorte;
-    $('cabRes').innerHTML=cab;
-
-    $('kpis').innerHTML=
-      kpi('Capital adeudado', fmt(res.capital))+
-      kpi('Intereses', fmt(res.interes))+
-      kpi('Pagos imputados', fmt(res.totalPagos))+
-      kpi('TOTAL (capital + interés)', fmt(res.total), true)+
-      (res.saldoAFavor>0?kpi('Saldo a favor', fmt(res.saldoAFavor)):'');
-
-    // Planilla por período
-    var colCap = materia==='alimentos'?'Cuota devengada':'Capital';
-    var rows=planillaMensual(res), th='<thead><tr><th>Período</th><th>'+colCap+'</th><th>Pagos</th><th>Interés del mes</th><th>Saldo capital</th><th>Interés acumulado</th><th>Total</th></tr></thead><tbody>';
-    rows.forEach(function(r){
-      th+='<tr><td>'+mesLargo(r.mes)+'</td><td>'+fmt(r.cuota)+'</td><td>'+fmt(r.pagos)+'</td><td>'+fmt(r.interes)+'</td><td>'+fmt(r.cap)+'</td><td>'+fmt(r.intAc)+'</td><td>'+fmt(r.cap+r.intAc)+'</td></tr>';
-    });
-    th+='</tbody><tfoot><tr><td>TOTALES</td><td>'+fmt(res.totalCuotas)+'</td><td>'+fmt(res.totalPagos)+'</td><td>'+fmt(res.interes)+'</td><td>'+fmt(res.capital)+'</td><td>'+fmt(res.interes)+'</td><td>'+fmt(res.total)+'</td></tr></tfoot>';
-    $('tSalida').innerHTML=th;
-    $('printTotal').innerHTML='<b>Total adeudado al '+res.fechaCorte+': '+fmt(res.total)+'</b> — capital '+fmt(res.capital)+' + intereses '+fmt(res.interes)+(res.totalPagos>0?(' (pagos imputados '+fmt(res.totalPagos)+')'):'');
-
-    // Detalle
-    var d='<thead><tr><th>Fecha</th><th>Evento</th><th>Detalle</th><th>Días</th><th>Tasa mes %</th><th>Interés</th><th>Capital</th><th>Interés acum.</th></tr></thead><tbody>';
-    res.filas.forEach(function(f){
-      var fecha=f.tipo==='devengamiento'?(f.desde+' → '+f.hasta):(f.fecha||'');
-      d+='<tr><td>'+fecha+'</td><td>'+f.evento+'</td><td style="text-align:left;white-space:normal">'+esc(f.detalle||'')+'</td>'+
-         '<td>'+(f.dias!=null?f.dias:'')+'</td><td>'+(f.tasaMensualPct!=null?f.tasaMensualPct.toFixed(2):'')+'</td>'+
-         '<td>'+(f.interesSegmento!=null?fmt(f.interesSegmento):(f.tipo==='pago'?('-'+fmt(f.pago)):''))+'</td>'+
-         '<td>'+fmt(f.capital)+'</td><td>'+fmt(f.interes)+'</td></tr>';
-    });
-    d+='</tbody>';
-    $('tDetalle').innerHTML=d;
-    $('resultado').scrollIntoView({behavior:'smooth'});
-  }
-  function kpi(l,v,t){return '<div class="kpi'+(t?' total':'')+'"><div class="l">'+l+'</div><div class="v">'+v+'</div></div>';}
-  function esc(s){return String(s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]});}
-
-  // ---------- Exportar ----------
-  $('btnPrint').onclick=function(){window.print();};
-  $('btnCSV').onclick=function(){
-    if(!window.__ULT)return;
-    var rows=planillaMensual(window.__ULT.res);
-    var csv='Periodo;Cuota devengada;Pagos;Interes del mes;Saldo capital;Interes acumulado;Total\n';
-    rows.forEach(function(r){csv+=[mesLargo(r.mes),r.cuota,r.pagos,r.interes.toFixed(2),r.cap.toFixed(2),r.intAc.toFixed(2),(r.cap+r.intAc).toFixed(2)].join(';')+'\n';});
-    var res=window.__ULT.res;
-    csv+=['TOTALES',res.totalCuotas,res.totalPagos,res.interes.toFixed(2),res.capital.toFixed(2),res.interes.toFixed(2),res.total.toFixed(2)].join(';')+'\n';
-    var blob=new Blob(["﻿"+csv],{type:'text/csv;charset=utf-8'}), a=document.createElement('a');
-    a.href=URL.createObjectURL(blob); a.download='liquidacion.csv'; a.click();
-  };
-
-  // ---------- Init ----------
-  $('corte').value = hoyLocal();
-  renderPagos(); renderTramos(); setMateria('alimentos');
-})();
-</script>
-
 <script>
 /* ===== Módulo 2: Indemnización por rentas futuras ===== */
 (function(){
@@ -779,12 +332,15 @@
   var tramosVar=[{desdeEdad:35, ingreso:500000, prob:1}];
 
   // ---- Navegación: pantalla de inicio ↔ módulos ----
+  // El calculador de intereses es una página aparte (intereses.html); acá quedan el inicio y la indemnización.
   function showView(v){
     $('home').style.display = v==='home'?'':'none';
-    $('tabIntereses').style.display = v==='intereses'?'':'none';
     $('tabIndemnizacion').style.display = v==='indemnizacion'?'':'none';
+    try { history.replaceState(null, '', v==='indemnizacion' ? '#indemnizacion' : location.pathname + location.search); } catch(e){}
     window.scrollTo({top:0,behavior:'smooth'});
   }
+  function vistaDelEnlace(){ return location.hash === '#indemnizacion' ? 'indemnizacion' : 'home'; }
+  window.addEventListener('hashchange', function(){ showView(vistaDelEnlace()); });
   $('home').addEventListener('click', function(e){ var b=e.target.closest('[data-go]'); if(b) showView(b.dataset.go); });
   $('home').addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ var b=e.target.closest('[data-go]'); if(b){ e.preventDefault(); showView(b.dataset.go); } } });
   [].forEach.call(document.querySelectorAll('[data-home]'), function(b){ b.onclick=function(){ showView('home'); }; });
@@ -922,8 +478,8 @@
     var m=supuestoLRT==='fallecimiento';
     $('grpIncap').style.display=m?'none':''; $('grpPagoUnico').style.display=m?'':'none';
     $('hintLRT').innerHTML = m
-      ? 'Prestación = <b>53 × Ingreso Base × (65 / edad)</b> — fallecimiento, sin porcentaje (art. 18 → 15.2 LRT). El interés (PMI → corte) va en la solapa <b>Intereses</b>, materia LRT.'
-      : 'Prestación = <b>53 × Ingreso Base × (65 / edad) × % incapacidad</b>. Criterio <b>"Méndez"</b> (Ac. Pleno 14/24 TSJ Neuquén). El interés posterior va en la solapa <b>Intereses</b>, materia LRT.';
+      ? 'Prestación = <b>53 × Ingreso Base × (65 / edad)</b> — fallecimiento, sin porcentaje (art. 18 → 15.2 LRT). El interés (PMI → corte) va en el <a href="intereses.html#lrt">calculador de intereses</a>, materia LRT.'
+      : 'Prestación = <b>53 × Ingreso Base × (65 / edad) × % incapacidad</b>. Criterio <b>"Méndez"</b> (Ac. Pleno 14/24 TSJ Neuquén). El interés posterior va en el <a href="intereses.html#lrt">calculador de intereses</a>, materia LRT.';
   };
   function renderSalarios(){
     var h='<thead><tr><th>Mes</th><th>Salario ($)</th><th></th></tr></thead><tbody>';
@@ -984,7 +540,7 @@
   renderSalarios();
 
   renderTramosVar();
-  showView('home');   // arranca en la pantalla de inicio
+  showView(vistaDelEnlace());   // arranca en el inicio (o en la indemnización, si se llegó con #indemnizacion)
 })();
 </script>
 

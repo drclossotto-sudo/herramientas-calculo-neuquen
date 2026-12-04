@@ -1,11 +1,12 @@
 {
   "name": "liquidador-alimentos-neuquen",
-  "version": "1.0.0",
-  "description": "Liquidador de intereses sobre cuota alimentaria (Neuquén) — método calibrado contra el calculador oficial del Poder Judicial.",
+  "version": "2.0.0",
+  "description": "Herramientas de cálculo (Neuquén): calculador de intereses (alimentos, civil, LRT) e indemnizaciones — método calibrado contra el calculador oficial del Poder Judicial.",
   "author": "Otto Closs — Defensor Público Civil de Neuquén",
   "license": "MIT",
   "scripts": {
-    "test": "node tests/engine.test.js && node tests/ui.test.js && node tests/indemnizacion.test.js",
+    "pretest": "node build.js",
+    "test": "node tests/engine.test.js && node tests/intereses.test.js && node tests/ui.test.js && node tests/indemnizacion.test.js",
     "build": "node build.js"
   },
   "devDependencies": {
