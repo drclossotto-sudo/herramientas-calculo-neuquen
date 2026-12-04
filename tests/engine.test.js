@@ -85,6 +85,40 @@ var J = E.liquidar({ series: S, cuotas: [{ fecha: '2025-02-01', monto: 100000 }]
 // 11,48% × 14/28 = 5,74% -> $5.740   (si usara 29 días daría $5.542, incorrecto)
 check('interés (14/28 días => $5.740)', J.interes, 5740, 0.5);
 
+// K-N: pagos adelantados. Antes un pago anterior a la primera cuota se perdía sin aviso,
+// y el excedente de un pago quedaba como "saldo a favor" sin aplicarse a la cuota siguiente.
+var FIJA10 = [{ modo: 'mensual_fija', valor: 10, desde: '2024-01-01', hasta: null }];
+
+console.log('\nTest K — Pago ANTERIOR a la primera cuota (en término / adelantado), 10%/mes');
+var K = E.liquidar({ cuotas: [{ fecha: '2024-02-01', monto: 100000 }], pagos: [{ fecha: '2024-01-20', monto: 40000 }],
+  tramos: FIJA10, fechaCorte: '2024-03-31' });
+check('capital (100000 - 40000 adelantado)', K.capital, 60000);
+check('interés (60000 × 20%, feb + mar)', K.interes, 12000);
+check('total pagos (el pago no se pierde)', K.totalPagos, 40000);
+check('saldo a favor final', K.saldoAFavor, 0);
+
+console.log('\nTest L — El excedente de un pago se aplica a la cuota siguiente, 10%/mes');
+var L = E.liquidar({ cuotas: [{ fecha: '2024-01-01', monto: 50000 }, { fecha: '2024-03-01', monto: 100000 }],
+  pagos: [{ fecha: '2024-02-01', monto: 80000 }], tramos: FIJA10, fechaCorte: '2024-04-30' });
+// ene: 5000 de interés; pago 80000 = 5000 interés + 50000 capital + 25000 a favor; mar: 100000 - 25000
+check('capital (100000 - 25000 de saldo a favor)', L.capital, 75000);
+check('interés (75000 × 20%, mar + abr)', L.interes, 15000);
+check('total', L.total, 90000);
+check('saldo a favor final', L.saldoAFavor, 0);
+
+console.log('\nTest M — Pago mayor que toda la deuda: queda saldo a favor final, 10%/mes');
+var M = E.liquidar({ cuotas: [{ fecha: '2024-01-01', monto: 50000 }], pagos: [{ fecha: '2024-02-01', monto: 60000 }],
+  tramos: FIJA10, fechaCorte: '2024-02-29' });
+check('capital', M.capital, 0);
+check('saldo a favor (60000 - 5000 - 50000)', M.saldoAFavor, 5000);
+
+console.log('\nTest N — Con tasa real: cuota 100.000 con pago en término de 40.000 == cuota neta de 60.000');
+var ACT = [{ modo: 'serie', serie: 'Activa', desde: '2024-04-01', hasta: null }];
+var N1 = E.liquidar({ series: S, cuotas: [{ fecha: '2024-05-11', monto: 100000 }], pagos: [{ fecha: '2024-05-05', monto: 40000 }],
+  tramos: ACT, fechaCorte: '2024-12-31' });
+var N2 = E.liquidar({ series: S, cuotas: [{ fecha: '2024-05-11', monto: 60000 }], tramos: ACT, fechaCorte: '2024-12-31' });
+check('total con pago en término == total cuota neta', N1.total, N2.total, 0.01);
+
 console.log('\n----------------------------------------');
 console.log(corridos + ' comprobaciones · ' + (corridos - fallos) + ' OK · ' + fallos + ' fallidas');
 console.log(fallos === 0 ? '✓ TODOS LOS TESTS PASARON\n' : '✗ HAY FALLOS\n');

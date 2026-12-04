@@ -462,6 +462,8 @@
  *   - Art. 552 CCyC : intereses sobre alimentos (mora desde el vencimiento; adicional judicial opcional).
  *   - Arts. 900-901 : imputación a la deuda más antigua (satisfecho por el modelo agregado).
  *   - Art. 903 CCyC : el pago se imputa PRIMERO a intereses, luego a capital.
+ *   - Pago adelantado o excedente (sin deuda vencida a imputar): queda como saldo a
+ *     favor y se aplica a la cuota siguiente apenas vence, antes de devengar intereses.
  *   - Art. 770 CCyC : capitalización (anatocismo) — apagada por defecto, opcional por hitos.
  */
 (function (global) {
@@ -553,8 +555,10 @@
 
     if (cuotas.length === 0) throw new Error('No hay cuotas cargadas.');
     var corte = parseFecha(input.fechaCorte);
-    var inicio = cuotas[0]._fecha;
-    if (corte < inicio) throw new Error('La fecha de corte es anterior a la primera cuota.');
+    if (corte < cuotas[0]._fecha) throw new Error('La fecha de corte es anterior a la primera cuota.');
+    // La línea de tiempo arranca en el primer evento: un pago anterior a la primera
+    // cuota (pago en término o adelantado) también se registra, como saldo a favor.
+    var inicio = (pagos.length && pagos[0]._fecha < cuotas[0]._fecha) ? pagos[0]._fecha : cuotas[0]._fecha;
     var fin = sumarDias(corte, 1); // cómputo inclusive del día de corte
 
     // Adicional judicial (art. 552 in fine) — opcional. modo 'anual' (default) o 'mensual_fija'.
@@ -611,11 +615,18 @@
         }
       }
 
-      // 2) Vencimiento de cuotas en ts
+      // 2) Vencimiento de cuotas en ts. Si hay saldo a favor (pago adelantado o
+      //    excedente de un pago anterior) se aplica a la cuota apenas vence, antes
+      //    de que empiece a devengar intereses.
       for (var ci = 0; ci < cuotas.length; ci++) if (cuotas[ci]._fecha === ts) {
         capital += cuotas[ci].monto; totalCuotas += cuotas[ci].monto;
-        filas.push({ tipo: 'cuota', fecha: fechaISO(ts), evento: 'Vence cuota', detalle: cuotas[ci].etiqueta,
-          monto: cuotas[ci].monto, capital: capital, interes: interes });
+        var cubierto = Math.min(saldoAFavor, cuotas[ci].monto);
+        if (cubierto < 1e-9) cubierto = 0;
+        capital -= cubierto; saldoAFavor -= cubierto;
+        var detCuota = cuotas[ci].etiqueta;
+        if (cubierto) detCuota = (detCuota ? detCuota + ' — ' : '') + 'cubierta con saldo a favor: ' + formatearMoneda(cubierto);
+        filas.push({ tipo: 'cuota', fecha: fechaISO(ts), evento: 'Vence cuota', detalle: detCuota,
+          monto: cuotas[ci].monto, aplicadoSaldo: cubierto, capital: capital, interes: interes });
       }
 
       // 3) Capitalización (art. 770) en ts
@@ -631,8 +642,12 @@
         var aInteres = Math.min(restante, interes); interes -= aInteres; restante -= aInteres;
         var aCapital = Math.min(restante, capital); capital -= aCapital; restante -= aCapital;
         if (restante > 1e-9) saldoAFavor += restante;
+        var detPago = (aInteres || aCapital) ? 'Imputado a interés y luego a capital (art. 903)' : '';
+        if (restante > 1e-9) detPago = detPago
+          ? detPago + '; el excedente (' + formatearMoneda(restante) + ') queda como saldo a favor para las cuotas siguientes'
+          : 'Sin deuda vencida: queda como saldo a favor (' + formatearMoneda(restante) + ') para las cuotas siguientes';
         filas.push({ tipo: 'pago', fecha: fechaISO(ts), evento: 'Pago',
-          detalle: 'Imputado a interés y luego a capital (art. 903)', pago: pagos[pi].monto,
+          detalle: detPago, pago: pagos[pi].monto,
           aInteres: aInteres, aCapital: aCapital, aFavor: restante > 1e-9 ? restante : 0,
           capital: capital, interes: interes });
       }
@@ -640,7 +655,7 @@
 
     return {
       capital: capital, interes: interes, total: capital + interes,
-      totalCuotas: totalCuotas, totalPagos: totalPagos, saldoAFavor: saldoAFavor,
+      totalCuotas: totalCuotas, totalPagos: totalPagos, saldoAFavor: saldoAFavor > 1e-6 ? saldoAFavor : 0,
       fechaCorte: fechaISO(corte), filas: filas
     };
   }
