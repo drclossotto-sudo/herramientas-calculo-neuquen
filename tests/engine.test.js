@@ -119,6 +119,34 @@ var N1 = E.liquidar({ series: S, cuotas: [{ fecha: '2024-05-11', monto: 100000 }
 var N2 = E.liquidar({ series: S, cuotas: [{ fecha: '2024-05-11', monto: 60000 }], tramos: ACT, fechaCorte: '2024-12-31' });
 check('total con pago en término == total cuota neta', N1.total, N2.total, 0.01);
 
+console.log('\nTest O — Fechas: formato argentino y fechas inexistentes');
+check('15/08/2024 == 2024-08-15', E.parseFecha('15/08/2024'), E.parseFecha('2024-08-15'));
+var inexistente = 0; try { E.parseFecha('2024-02-31'); } catch (e) { inexistente = 1; }
+check('31/02 se rechaza (antes se corría al 2 de marzo)', inexistente, 1);
+var g31 = E.generarCuotas({ montoMensual: 1, dia: 31, desde: '2024-01', hasta: '2024-04' }).map(function (c) { return c.fecha; }).join(',');
+check('generador día 31 usa el último día de cada mes', g31 === '2024-01-31,2024-02-29,2024-03-31,2024-04-30' ? 1 : 0, 1);
+
+console.log('\nTest P — Revisión previa: avisa lo que antes se ignoraba en silencio');
+function tieneAviso(av, nivel, re) { return av.some(function (a) { return a.nivel === nivel && re.test(a.texto); }) ? 1 : 0; }
+var R = E.revisar({ series: S, fechaCorte: '2024-06-30',
+  cuotas: [{ fecha: '2024-05-11', monto: 100000 }, { fecha: '2024-09-11', monto: 100000 }, { fecha: '2024-05-12', monto: -5 }],
+  pagos: [{ fecha: '2024-08-01', monto: 50000 }],
+  tramos: [{ modo: 'serie', serie: 'Activa', desde: '2024-04-01', hasta: null }, { modo: 'anual', valor: 0, desde: '2024-06-01', hasta: null, etiqueta: 'Pactada' }] });
+check('cuota posterior al corte', tieneAviso(R, 'aviso', /cuota vence después de la fecha de corte/), 1);
+check('pago posterior al corte', tieneAviso(R, 'aviso', /pago es posterior a la fecha de corte/), 1);
+check('monto negativo', tieneAviso(R, 'error', /monto negativo/), 1);
+check('tramos superpuestos', tieneAviso(R, 'aviso', /se superponen/), 1);
+var R2 = E.revisar({ series: S, fechaCorte: '2026-12-20', cuotas: [{ fecha: '2024-01-11', monto: 1 }],
+  tramos: [{ modo: 'serie', serie: 'TEA_Prop', desde: '2021-01-01', hasta: '2024-02-29' }, { modo: 'serie', serie: 'Activa', desde: '2024-04-01', hasta: null }] });
+check('hueco sin tasa (marzo 2024)', tieneAviso(R2, 'error', /No hay tasa definida del 01\/03\/2024 al 31\/03\/2024/), 1);
+check('último mes publicado = provisorio', tieneAviso(R2, 'info', /provisorio/), 1);
+var R3 = E.revisar({ series: S, fechaCorte: '2024-06-30', cuotas: [{ fecha: '2016-05-11', monto: 1 }],
+  tramos: [{ modo: 'serie', serie: 'TEA_Prop', desde: '2000-01-01', hasta: null }] });
+check('serie sin datos en el período (TEA 2016)', tieneAviso(R3, 'error', /no tiene datos para mayo 2016/), 1);
+var R4 = E.revisar({ series: S, fechaCorte: '2024-06-30', cuotas: [{ fecha: '2024-05-11', monto: 1 }],
+  tramos: [{ modo: 'serie', serie: 'Activa', desde: '2024-01-01', hasta: null }] });
+check('carga correcta: sin avisos', R4.length, 0);
+
 console.log('\n----------------------------------------');
 console.log(corridos + ' comprobaciones · ' + (corridos - fallos) + ' OK · ' + fallos + ' fallidas');
 console.log(fallos === 0 ? '✓ TODOS LOS TESTS PASARON\n' : '✗ HAY FALLOS\n');

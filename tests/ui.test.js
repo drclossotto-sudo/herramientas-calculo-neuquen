@@ -219,6 +219,18 @@ ok('LRT: capital único = 100.000', uiL.capital === 100000);
 ok('LRT: total UI == motor (TEA Sucursales → TNA BNA)', aprox(uiL.total, engL.total));
 d.querySelector('#tabIntereses [data-home]').click();
 
+console.log('\nUI Test 4f — la revisión previa se muestra en pantalla');
+d.querySelector('#home [data-go="intereses"]').click();
+d.querySelector('#selMateria button[data-mat="alimentos"]').click();
+d.getElementById('btnClearCuotas').click();
+d.getElementById('genMonto').value = '100000'; d.getElementById('genDesde').value = '2024-01'; d.getElementById('genHasta').value = '2024-06-30';
+d.getElementById('btnGen').click();
+d.getElementById('corte').value = '2024-03-31';       // 3 cuotas quedan después del corte
+d.getElementById('btnCalcular').click();
+ok('avisa las cuotas posteriores al corte', /después de la fecha de corte/.test(d.getElementById('avisos').textContent));
+ok('el aviso no sale en el PDF (noprint)', d.getElementById('avisos').classList.contains('noprint'));
+d.querySelector('#tabIntereses [data-home]').click();
+
 console.log('\nUI Test 5 — sin errores de ejecución');
 ok('sin jsdomError', errores.length === 0);
 if (errores.length) errores.forEach(function(e){ console.log('    · ' + e.split('\n')[0]); });

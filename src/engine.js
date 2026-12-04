@@ -27,11 +27,18 @@
   var MESES = ['01','02','03','04','05','06','07','08','09','10','11','12'];
 
   // ---- Utilidades de fecha (UTC) ----
+  // Acepta AAAA-MM-DD y también DD/MM/AAAA. Rechaza fechas inexistentes (31/02) en vez
+  // de correrlas al mes siguiente.
   function parseFecha(s) {
     if (s instanceof Date) return Date.UTC(s.getUTCFullYear(), s.getUTCMonth(), s.getUTCDate());
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s).trim());
-    if (!m) throw new Error('Fecha inválida: "' + s + '" (se espera YYYY-MM-DD)');
-    return Date.UTC(+m[1], +m[2] - 1, +m[3]);
+    var txt = String(s).trim(), y, mo, d, m;
+    if ((m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(txt))) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+    else if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(txt))) { d = +m[1]; mo = +m[2]; y = +m[3]; }
+    else throw new Error('Fecha inválida: "' + s + '" (se espera DD/MM/AAAA)');
+    var ts = Date.UTC(y, mo - 1, d), chk = new Date(ts);
+    if (chk.getUTCFullYear() !== y || chk.getUTCMonth() !== mo - 1 || chk.getUTCDate() !== d)
+      throw new Error('Fecha inexistente: "' + s + '"');
+    return ts;
   }
   function diasEntre(a, b) { return Math.round((b - a) / MS_DIA); }
   function sumarDias(ts, n) { return ts + n * MS_DIA; }
@@ -73,6 +80,7 @@
   }
 
   // ---- Generador de cuotas mensuales (día 11 por defecto) ----
+  // Si el día no existe en el mes (29-31), se usa el último día de ese mes.
   function generarCuotas(cfg) {
     var dia = cfg.dia || 11;
     var d = /^(\d{4})-(\d{2})$/.exec(cfg.desde), h = /^(\d{4})-(\d{2})$/.exec(cfg.hasta);
@@ -80,7 +88,8 @@
     var y = +d[1], m = +d[2], yh = +h[1], mh = +h[2], out = [];
     while (y < yh || (y === yh && m <= mh)) {
       var mm = String(m).padStart(2, '0');
-      out.push({ fecha: y + '-' + mm + '-' + String(dia).padStart(2, '0'), monto: cfg.montoMensual,
+      var dd = Math.min(dia, new Date(Date.UTC(y, m, 0)).getUTCDate());
+      out.push({ fecha: y + '-' + mm + '-' + String(dd).padStart(2, '0'), monto: cfg.montoMensual,
                  etiqueta: 'Cuota ' + mm + '/' + y });
       m++; if (m > 12) { m = 1; y++; }
     }
@@ -214,6 +223,107 @@
     };
   }
 
+  // ---- Revisión previa de la carga ----
+  // Devuelve avisos {nivel: 'error'|'aviso'|'info', texto} sobre lo que el cálculo ignoraría
+  // o resolvería en silencio. No modifica nada ni detiene el cálculo. `hoy` (YYYY-MM-DD) es opcional.
+  var NOMBRE_SERIE = { Activa: 'Activa BPN', TEA_Prop: 'TEA Sucursales', TNA_BNA: 'TNA Banco Nación',
+                       Pasiva: 'Pasiva BPN', Promedio: 'Promedio BPN', TNA: 'TNA BPN' };
+  var MES_LARGO = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  function fechaAR(ts) { var d = new Date(ts); return String(d.getUTCDate()).padStart(2, '0') + '/' + MESES[d.getUTCMonth()] + '/' + d.getUTCFullYear(); }
+  function mesAR(clave) { var p = clave.split('-'); return MES_LARGO[+p[1] - 1] + ' ' + p[0]; }
+  function lista(arr, n) { return arr.slice(0, n).join(', ') + (arr.length > n ? ' y ' + (arr.length - n) + ' más' : ''); }
+
+  function revisar(input, hoy) {
+    var avisos = [];
+    function add(nivel, texto) { avisos.push({ nivel: nivel, texto: texto }); }
+    var corte;
+    try { corte = parseFecha(input.fechaCorte); }
+    catch (e) { add('error', 'Falta la fecha de corte o no es válida.'); return avisos; }
+
+    var cuotas = [], pagos = [], tramos = [];
+    (input.cuotas || []).forEach(function (c) {
+      try { cuotas.push({ f: parseFecha(c.fecha), m: +c.monto || 0, e: c.etiqueta || c.fecha }); }
+      catch (e) { add('error', 'Una cuota tiene una fecha inválida ("' + c.fecha + '").'); }
+    });
+    (input.pagos || []).forEach(function (p) {
+      try { pagos.push({ f: parseFecha(p.fecha), m: +p.monto || 0 }); }
+      catch (e) { add('error', 'Un pago tiene una fecha inválida ("' + p.fecha + '").'); }
+    });
+    (input.tramos || []).forEach(function (t) {
+      try { tramos.push({ modo: t.modo || 'serie', serie: t.serie, valor: t.valor, etiqueta: t.etiqueta || '',
+                          _desde: parseFecha(t.desde), _hasta: t.hasta ? parseFecha(t.hasta) : null }); }
+      catch (e) { add('error', 'Un tramo de tasa tiene una fecha inválida.'); }
+    });
+    tramos.sort(function (a, b) { return a._desde - b._desde; });
+
+    var neg = cuotas.filter(function (c) { return c.m < 0; }).length + pagos.filter(function (p) { return p.m < 0; }).length;
+    if (neg) add('error', neg === 1 ? 'Hay un monto negativo.' : 'Hay ' + neg + ' montos negativos.');
+
+    var postC = cuotas.filter(function (c) { return c.f > corte; });
+    if (postC.length) add('aviso', (postC.length === 1 ? 'Una cuota vence' : postC.length + ' cuotas vencen') +
+      ' después de la fecha de corte y no se computa' + (postC.length === 1 ? '' : 'n') + ': ' +
+      lista(postC.map(function (c) { return fechaAR(c.f); }), 3) + '.');
+    var postP = pagos.filter(function (p) { return p.f > corte; });
+    if (postP.length) add('aviso', (postP.length === 1 ? 'Un pago es' : postP.length + ' pagos son') +
+      ' posterior' + (postP.length === 1 ? '' : 'es') + ' a la fecha de corte y no se computa' + (postP.length === 1 ? '' : 'n') + ': ' +
+      lista(postP.map(function (p) { return fechaAR(p.f) + ' (' + formatearMoneda(p.m) + ')'; }), 3) + '.');
+
+    var enRango = cuotas.filter(function (c) { return c.f <= corte; });
+    if (!enRango.length) return avisos;
+    var inicio = Math.min.apply(null, enRango.map(function (c) { return c.f; }));
+
+    // Superposición de tramos: rige el que empieza primero.
+    for (var i = 0; i < tramos.length; i++) for (var j = i + 1; j < tramos.length; j++) {
+      var a = tramos[i], b = tramos[j];
+      var finA = a._hasta === null ? Infinity : a._hasta, finB = b._hasta === null ? Infinity : b._hasta;
+      var desde = Math.max(a._desde, b._desde), hasta = Math.min(finA, finB);
+      if (desde <= hasta && hasta >= inicio && desde <= corte)
+        add('aviso', 'Dos tramos de tasa se superponen desde el ' + fechaAR(desde) +
+          (hasta === Infinity ? '' : ' hasta el ' + fechaAR(hasta)) + ': rige "' + (a.etiqueta || a.serie || 'tramo') + '"' +
+          (a._desde < b._desde ? ' (el que empieza primero)' : ' (el primero de la lista)') +
+          ' y se ignora "' + (b.etiqueta || b.serie || 'tramo') + '".');
+    }
+    // Períodos sin tasa entre la primera mora y el corte.
+    var cursor = inicio;
+    tramos.forEach(function (t) {
+      if (t._desde > cursor && cursor <= corte)
+        add('error', 'No hay tasa definida del ' + fechaAR(cursor) + ' al ' + fechaAR(Math.min(sumarDias(t._desde, -1), corte)) + '.');
+      cursor = Math.max(cursor, t._hasta === null ? Infinity : sumarDias(t._hasta, 1));
+    });
+    if (cursor <= corte) add('error', 'No hay tasa definida del ' + fechaAR(cursor) + ' al ' + fechaAR(corte) + '.');
+
+    // Series sin datos en el período en que rigen, tasas en 0 y meses provisorios.
+    var series = input.series || {};
+    tramos.forEach(function (t) {
+      var desde = Math.max(t._desde, inicio), hasta = Math.min(t._hasta === null ? corte : t._hasta, corte);
+      if (desde > hasta) return;
+      if (t.modo !== 'serie') {
+        if (!(+t.valor > 0)) add('aviso', 'La tasa convencional "' + (t.etiqueta || 'tramo') + '" está en 0 %: ese tramo no genera intereses.');
+        return;
+      }
+      var s = series[t.serie], nombre = NOMBRE_SERIE[t.serie] || t.serie;
+      if (!s) { add('error', 'No está cargada la serie de tasa "' + nombre + '".'); return; }
+      var faltan = [], k = ym(desde), kFin = ym(hasta);
+      while (k <= kFin) {
+        if (s[k] == null) faltan.push(mesAR(k));
+        var p = k.split('-'), yy = +p[0], mm = +p[1] + 1; if (mm > 12) { mm = 1; yy++; }
+        k = yy + '-' + String(mm).padStart(2, '0');
+      }
+      var claves = Object.keys(s).sort(), ultimo = claves[claves.length - 1];
+      if (faltan.length) add('error', 'La tasa ' + nombre + ' no tiene datos para ' + lista(faltan, 3) +
+        ' (hay datos de ' + mesAR(claves[0]) + ' a ' + mesAR(ultimo) + ').');
+      else if (ultimo >= ym(desde) && ultimo <= kFin)
+        add('info', 'El valor de ' + mesAR(ultimo) + ' de la tasa ' + nombre + ' es el último publicado: es provisorio y puede corregirse.');
+    });
+
+    if (input.capitalizacion && input.capitalizacion.activada) (input.capitalizacion.hitos || []).forEach(function (h) {
+      var f; try { f = parseFecha(h); } catch (e) { add('error', 'La fecha de capitalización "' + h + '" no es válida.'); return; }
+      if (f < inicio || f > corte) add('aviso', 'La capitalización del ' + fechaAR(f) + ' queda fuera del período liquidado y no tiene efecto.');
+    });
+    if (hoy) { try { if (corte > parseFecha(hoy)) add('aviso', 'La fecha de corte (' + fechaAR(corte) + ') es posterior a hoy.'); } catch (e) {} }
+    return avisos;
+  }
+
   function formatearMoneda(n) {
     var neg = n < 0; n = Math.abs(n);
     var s = (Math.round(n * 100) / 100).toFixed(2).split('.');
@@ -221,8 +331,8 @@
     return (neg ? '-' : '') + '$ ' + s[0] + ',' + s[1];
   }
 
-  var api = { liquidar: liquidar, generarCuotas: generarCuotas, formatearMoneda: formatearMoneda,
-              parseFecha: parseFecha, fechaISO: fechaISO, diasEntre: diasEntre, diasDelMes: diasDelMes, ym: ym };
+  var api = { liquidar: liquidar, revisar: revisar, generarCuotas: generarCuotas, formatearMoneda: formatearMoneda,
+              parseFecha: parseFecha, fechaISO: fechaISO, fechaAR: fechaAR, diasEntre: diasEntre, diasDelMes: diasDelMes, ym: ym };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else global.LiquidadorEngine = api;
