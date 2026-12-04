@@ -147,6 +147,59 @@ var R4 = E.revisar({ series: S, fechaCorte: '2024-06-30', cuotas: [{ fecha: '202
   tramos: [{ modo: 'serie', serie: 'Activa', desde: '2024-01-01', hasta: null }] });
 check('carga correcta: sin avisos', R4.length, 0);
 
+// ===== Liquidación por cuota =====
+console.log('\nTest Q — Por cuota, imputación legal == liquidar() en 500 casos al azar');
+function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+var azar = rng(20261204), peorDif = 0, sumasOk = 1;
+function iso(ts) { return E.fechaISO(ts); }
+function entre(a, b) { return a + Math.floor(azar() * (b - a + 1)); }
+for (var caso = 0; caso < 500; caso++) {
+  var base = E.parseFecha('20' + entre(16, 25) + '-' + String(entre(1, 12)).padStart(2, '0') + '-' + String(entre(1, 28)).padStart(2, '0'));
+  var nC = entre(1, 18), cs = [], ps = [], dia = 86400000;
+  for (var k = 0; k < nC; k++) cs.push({ fecha: iso(base + k * 30 * dia + entre(0, 5) * dia), monto: Math.round(azar() * 300000 * 100) / 100 });
+  var nP = entre(0, 8);
+  for (var k2 = 0; k2 < nP; k2++) ps.push({ fecha: iso(base + entre(-40, nC * 30 + 60) * dia), monto: Math.round(azar() * 250000 * 100) / 100 });
+  var inp = { series: S, cuotas: cs, pagos: ps, fechaCorte: iso(Math.min(base + (nC * 30 + entre(0, 400)) * dia, E.parseFecha('2026-12-31'))),
+    tramos: [{ modo: 'serie', serie: 'Activa', desde: '2000-01-01', hasta: '2020-12-31' }, { modo: 'serie', serie: 'TEA_Prop', desde: '2021-01-01', hasta: '2024-03-31' }, { modo: 'serie', serie: 'Activa', desde: '2024-04-01', hasta: null }] };
+  if (azar() < 0.3) inp.capitalizacion = { activada: true, hitos: [iso(base + entre(10, nC * 30 + 200) * dia)] };
+  if (azar() < 0.3) inp.adicional = { activada: true, modo: 'anual', valor: entre(5, 40) };
+  var x = E.liquidar(inp), y = E.liquidarPorCuota(inp);
+  ['capital', 'interes', 'total', 'totalPagos', 'saldoAFavor', 'totalCuotas'].forEach(function (k3) { peorDif = Math.max(peorDif, Math.abs(x[k3] - y[k3])); });
+  var sPend = 0; y.cuotas.forEach(function (c) { sPend += c.totalPendiente; });
+  if (Math.abs(sPend - y.total) > 1e-6) sumasOk = 0;
+}
+check('máxima diferencia de totales (centavos de peso)', Math.round(peorDif * 100), 0);
+check('la suma de las cuotas da el total en todos los casos', sumasOk, 1);
+
+console.log('\nTest R — Por cuota reproduce los casos oficiales (días y tasa acumulada)');
+var RA = E.liquidarPorCuota({ series: S, cuotas: [{ fecha: '2024-01-11', monto: 100000 }],
+  tramos: [{ modo: 'serie', serie: 'TEA_Prop', desde: '2021-01-01', hasta: null }], fechaCorte: '2024-03-31' });
+check('días de mora (oficial 81)', RA.cuotas[0].dias, 81);
+check('tasa acumulada (oficial 65,85 %)', RA.cuotas[0].tasaAcumuladaPct, 65.8513, 0.0001);
+check('interés (oficial $65.851,29)', RA.interes, 65851.29, 0.02);
+
+console.log("\nTest S — Imputación designada ('cada pago a su mes'), 10%/mes");
+var DOS = [{ fecha: '2024-01-01', monto: 100000, clave: 'ene' }, { fecha: '2024-02-01', monto: 100000, clave: 'feb' }];
+var S1 = E.liquidarPorCuota({ cuotas: DOS, pagos: [{ fecha: '2024-01-25', monto: 100000, cuota: 'feb' }],
+  tramos: FIJA10, fechaCorte: '2024-03-31', imputacion: 'designada' });
+check('pago adelantado de febrero: febrero queda cancelada', S1.cuotas[1].totalPendiente, 0);
+check('enero impaga: 100000 + 3 meses al 10%', S1.cuotas[0].totalPendiente, 130000);
+var S1L = E.liquidarPorCuota({ cuotas: DOS, pagos: [{ fecha: '2024-01-25', monto: 100000, cuota: 'feb' }],
+  tramos: FIJA10, fechaCorte: '2024-03-31', imputacion: 'legal' });
+var S1V = E.liquidar({ cuotas: DOS, pagos: [{ fecha: '2024-01-25', monto: 100000 }], tramos: FIJA10, fechaCorte: '2024-03-31' });
+check("en modo 'legal' la designación se ignora (== liquidar)", S1L.total, S1V.total, 1e-6);
+var S2 = E.liquidarPorCuota({ cuotas: DOS, pagos: [{ fecha: '2024-03-01', monto: 50000, cuota: 'feb' }],
+  tramos: FIJA10, fechaCorte: '2024-03-31', imputacion: 'designada' });
+// feb (tardío): cubre sus 10000 de interés y 40000 de capital -> quedan 60000 (+6000 en marzo)
+check('pago tardío de febrero: primero sus intereses, después su capital', S2.cuotas[1].capitalPendiente, 60000);
+check('total designado (160000 + 36000)', S2.total, 196000);
+var S3 = E.liquidarPorCuota({ cuotas: DOS, pagos: [{ fecha: '2024-02-01', monto: 150000, cuota: 'feb' }],
+  tramos: FIJA10, fechaCorte: '2024-03-31', imputacion: 'designada' });
+// feb cancelada (100000); el sobrante 50000 va a enero: 10000 de interés + 40000 de capital
+check('el sobrante va a la deuda más antigua (enero: 60000)', S3.cuotas[0].capitalPendiente, 60000);
+check('total (60000 + 12000)', S3.total, 72000);
+
 console.log('\n----------------------------------------');
 console.log(corridos + ' comprobaciones · ' + (corridos - fallos) + ' OK · ' + fallos + ' fallidas');
 console.log(fallos === 0 ? '✓ TODOS LOS TESTS PASARON\n' : '✗ HAY FALLOS\n');

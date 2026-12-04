@@ -223,6 +223,168 @@
     };
   }
 
+  // ---- Liquidación con desglose por cuota ----
+  // Mismo método que liquidar() (mes a mes, cómputo inclusive, calibración oficial), pero
+  // lleva el saldo de cada cuota por separado, para la planilla "por cuota".
+  // Imputación de pagos (input.imputacion):
+  //  - 'legal' (por defecto; arts. 902-903 CCyC): intereses primero y deuda más antigua
+  //    primero. Da exactamente los mismos totales que liquidar().
+  //  - 'designada' (art. 900 CCyC): un pago que indica su cuota (pago.cuota = clave de la
+  //    cuota) se aplica primero a ella: a sus intereses y después a su capital. Si se pagó
+  //    antes del vencimiento, queda reservado para esa cuota. El sobrante se imputa como
+  //    en 'legal' y, si no hay deuda, queda como saldo a favor para las cuotas siguientes.
+  function liquidarPorCuota(input) {
+    var series = input.series || {};
+    var designada = input.imputacion === 'designada';
+    var tramos = (input.tramos || []).map(function (t) {
+      return { modo: t.modo || 'serie', serie: t.serie, valor: t.valor, etiqueta: t.etiqueta || '',
+               _desde: parseFecha(t.desde), _hasta: t.hasta ? parseFecha(t.hasta) : null };
+    }).sort(function (a, b) { return a._desde - b._desde; });
+    var cuotas = (input.cuotas || []).map(function (c, i) {
+      return { orden: i, clave: c.clave != null ? String(c.clave) : String(i), etiqueta: c.etiqueta || '',
+               _fecha: parseFecha(c.fecha), monto: +c.monto || 0, vencida: false,
+               cap: 0, int: 0, intDev: 0, intPag: 0, capPag: 0, cubierto: 0, capitalizado: 0, reservado: 0,
+               dias: 0, tasaAcum: 0 };
+    }).sort(function (a, b) { return a._fecha - b._fecha || a.orden - b.orden; });
+    var porClave = {};
+    cuotas.forEach(function (c) { porClave[c.clave] = c; });
+    var pagos = (input.pagos || []).map(function (p, i) {
+      return { orden: i, _fecha: parseFecha(p.fecha), monto: +p.monto || 0, cuota: p.cuota != null ? String(p.cuota) : null };
+    }).sort(function (a, b) { return a._fecha - b._fecha || a.orden - b.orden; });
+    var capOn = !!(input.capitalizacion && input.capitalizacion.activada);
+    var hitos = capOn ? (input.capitalizacion.hitos || []).map(parseFecha) : [];
+
+    if (cuotas.length === 0) throw new Error('No hay cuotas cargadas.');
+    var corte = parseFecha(input.fechaCorte);
+    if (corte < cuotas[0]._fecha) throw new Error('La fecha de corte es anterior a la primera cuota.');
+    var inicio = (pagos.length && pagos[0]._fecha < cuotas[0]._fecha) ? pagos[0]._fecha : cuotas[0]._fecha;
+    var fin = sumarDias(corte, 1);
+    var adic = (input.adicional && input.adicional.activada) ? {
+      modo: input.adicional.modo || 'anual', valor: input.adicional.valor,
+      etiqueta: input.adicional.etiqueta || 'Adicional judicial (art. 552)',
+      _desde: input.adicional.desde ? parseFecha(input.adicional.desde) : inicio,
+      _hasta: input.adicional.hasta ? parseFecha(input.adicional.hasta) : null
+    } : null;
+
+    var bps = {};
+    function addBp(ts) { if (ts >= inicio && ts <= fin) bps[ts] = true; }
+    function addEv(ts) { if (ts >= inicio && ts <= corte) bps[ts] = true; }
+    addBp(inicio); addBp(fin);
+    cuotas.forEach(function (c) { addEv(c._fecha); });
+    pagos.forEach(function (p) { addEv(p._fecha); });
+    hitos.forEach(function (h) { addEv(h); });
+    tramos.forEach(function (t) { addBp(t._desde); if (t._hasta !== null) addBp(sumarDias(t._hasta, 1)); });
+    if (adic) { addBp(adic._desde); if (adic._hasta !== null) addBp(sumarDias(adic._hasta, 1)); }
+    var cur = primerDiaMesSiguiente(inicio);
+    while (cur < fin) { addBp(cur); cur = primerDiaMesSiguiente(cur); }
+    var fechas = Object.keys(bps).map(Number).sort(function (a, b) { return a - b; });
+
+    var credito = 0, totalCuotas = 0, totalPagos = 0, filas = [];
+    function suma(k) { var s = 0; cuotas.forEach(function (c) { if (c.vencida) s += c[k]; }); return s; }
+    function aInteres(c, monto, imp) {
+      var a = Math.min(monto, c.int); if (a <= 0) return 0;
+      c.int -= a; c.intPag += a; imp.push({ clave: c.clave, aInteres: a, aCapital: 0 }); return a;
+    }
+    function aCapital(c, monto, imp) {
+      var b = Math.min(monto, c.cap); if (b <= 0) return 0;
+      c.cap -= b; c.capPag += b; imp.push({ clave: c.clave, aInteres: 0, aCapital: b }); return b;
+    }
+
+    for (var i = 0; i < fechas.length; i++) {
+      var ts = fechas[i];
+      // 1) Devengar sobre [prev, ts) — cada cuota con capital impago, a la tasa del mes
+      if (i > 0) {
+        var prev = fechas[i - 1], d = diasEntre(prev, ts);
+        var activas = cuotas.filter(function (c) { return c.vencida && c.cap > 1e-9; });
+        if (d > 0 && activas.length) {
+          var tr = tramoEn(tramos, prev);
+          if (!tr) throw new Error('Sin tasa definida para el mes ' + ym(prev) +
+            ': ningún tramo cubre ese período. Agregá o extendé un tramo que lo incluya.');
+          var rBase = tasaMensualBase(tr, prev, series), rAdic = 0;
+          if (adic && prev >= adic._desde && (adic._hasta === null || prev <= adic._hasta))
+            rAdic = adic.modo === 'anual' ? adic.valor / 12 : adic.valor;
+          var dMes = diasDelMes(prev), fr = d / dMes, r = rBase + rAdic, capBase = 0, seg = 0;
+          activas.forEach(function (c) {
+            var x = c.cap * (r / 100) * fr;
+            capBase += c.cap; seg += x; c.int += x; c.intDev += x; c.dias += d; c.tasaAcum += r * fr;
+          });
+          var det = tr.etiqueta || (tr.modo === 'serie' ? tr.serie : (rBase + '% mensual'));
+          if (rAdic > 0) det += ' + ' + adic.etiqueta + ' (' + rAdic.toFixed(2) + '%/mes)';
+          filas.push({ tipo: 'devengamiento', desde: fechaISO(prev), hasta: fechaISO(sumarDias(ts, -1)),
+            evento: 'Interés', detalle: det, mes: ym(prev), dias: d, diasMes: dMes,
+            tasaMensualPct: r, tasaBaseMensualPct: rBase, tasaAdicMensualPct: rAdic,
+            capitalBase: capBase, interesSegmento: seg, capital: suma('cap'), interes: suma('int') });
+        }
+      }
+      // 2) Vencimiento de cuotas: lo reservado para ellas y el saldo a favor se aplican al vencer
+      cuotas.forEach(function (c) {
+        if (c._fecha !== ts) return;
+        c.vencida = true; c.cap = c.monto; totalCuotas += c.monto;
+        var res = Math.min(c.reservado, c.cap); c.cap -= res; credito += c.reservado - res; c.reservado = 0;
+        var cub = Math.min(credito, c.cap); if (cub < 1e-9) cub = 0;
+        c.cap -= cub; credito -= cub; c.cubierto += res + cub;
+        filas.push({ tipo: 'cuota', fecha: fechaISO(ts), evento: 'Vence cuota', clave: c.clave,
+          detalle: c.etiqueta + (res + cub > 0 ? (c.etiqueta ? ' — ' : '') + 'cubierta con pagos anteriores: ' + formatearMoneda(res + cub) : ''),
+          monto: c.monto, aplicadoSaldo: res + cub, capital: suma('cap'), interes: suma('int') });
+      });
+      // 3) Capitalización (art. 770): el interés de cada cuota pasa a su capital
+      if (capOn && hitos.indexOf(ts) !== -1) {
+        var capz = 0;
+        cuotas.forEach(function (c) {
+          if (c.vencida && c.int > 0) { capz += c.int; c.cap += c.int; c.capitalizado += c.int; c.int = 0; }
+        });
+        if (capz > 0) filas.push({ tipo: 'capitalizacion', fecha: fechaISO(ts), evento: 'Capitalización (art. 770)',
+          detalle: 'Interés incorporado al capital', capitalizado: capz, capital: suma('cap'), interes: suma('int') });
+      }
+      // 4) Pagos
+      pagos.forEach(function (p) {
+        if (p._fecha !== ts) return;
+        var resto = p.monto, imp = [];
+        totalPagos += p.monto;
+        var destino = designada && p.cuota != null ? porClave[p.cuota] : null;
+        if (destino) {
+          if (destino.vencida) {
+            resto -= aInteres(destino, resto, imp);
+            resto -= aCapital(destino, resto, imp);
+          } else {
+            var e = Math.min(resto, Math.max(0, destino.monto - destino.reservado));
+            if (e > 0) { destino.reservado += e; resto -= e; imp.push({ clave: destino.clave, anticipo: e }); }
+          }
+        }
+        cuotas.forEach(function (c) { if (resto > 1e-9 && c.vencida) resto -= aInteres(c, resto, imp); });
+        cuotas.forEach(function (c) { if (resto > 1e-9 && c.vencida) resto -= aCapital(c, resto, imp); });
+        if (resto > 1e-9) credito += resto; else resto = 0;
+        var tInt = 0, tCap = 0, tAnt = 0;
+        imp.forEach(function (x) { tInt += x.aInteres || 0; tCap += x.aCapital || 0; tAnt += x.anticipo || 0; });
+        var partes = [];
+        if (tInt) partes.push('a intereses ' + formatearMoneda(tInt));
+        if (tCap) partes.push('a capital ' + formatearMoneda(tCap));
+        if (tAnt) partes.push('reservado para la cuota ' + destino.etiqueta + ' ' + formatearMoneda(tAnt));
+        if (resto) partes.push('saldo a favor ' + formatearMoneda(resto));
+        filas.push({ tipo: 'pago', fecha: fechaISO(ts), evento: 'Pago', clave: p.cuota,
+          detalle: (destino ? 'Pago de ' + (destino.etiqueta || 'la cuota') + ': ' : 'Imputación legal (arts. 902-903): ') + partes.join('; '),
+          pago: p.monto, aInteres: tInt, aCapital: tCap, anticipo: tAnt, aFavor: resto, imputacion: imp,
+          capital: suma('cap'), interes: suma('int') });
+      });
+    }
+
+    var reservado = 0;
+    cuotas.forEach(function (c) { reservado += c.reservado; });
+    var capital = suma('cap'), interes = suma('int'), saldo = credito + reservado;
+    return {
+      imputacion: designada ? 'designada' : 'legal',
+      capital: capital, interes: interes, total: capital + interes,
+      totalCuotas: totalCuotas, totalPagos: totalPagos, saldoAFavor: saldo > 1e-6 ? saldo : 0,
+      fechaCorte: fechaISO(corte), filas: filas,
+      cuotas: cuotas.map(function (c) {
+        return { clave: c.clave, etiqueta: c.etiqueta, fecha: fechaISO(c._fecha), monto: c.monto, computada: c.vencida,
+                 cubierto: c.cubierto, capitalPagado: c.capPag, interesPagado: c.intPag, capitalizado: c.capitalizado,
+                 capitalPendiente: c.cap, interesDevengado: c.intDev, interesPendiente: c.int,
+                 totalPendiente: c.cap + c.int, dias: c.dias, tasaAcumuladaPct: c.tasaAcum };
+      })
+    };
+  }
+
   // ---- Revisión previa de la carga ----
   // Devuelve avisos {nivel: 'error'|'aviso'|'info', texto} sobre lo que el cálculo ignoraría
   // o resolvería en silencio. No modifica nada ni detiene el cálculo. `hoy` (YYYY-MM-DD) es opcional.
@@ -331,7 +493,7 @@
     return (neg ? '-' : '') + '$ ' + s[0] + ',' + s[1];
   }
 
-  var api = { liquidar: liquidar, revisar: revisar, generarCuotas: generarCuotas, formatearMoneda: formatearMoneda,
+  var api = { liquidar: liquidar, liquidarPorCuota: liquidarPorCuota, revisar: revisar, generarCuotas: generarCuotas, formatearMoneda: formatearMoneda,
               parseFecha: parseFecha, fechaISO: fechaISO, fechaAR: fechaAR, diasEntre: diasEntre, diasDelMes: diasDelMes, ym: ym };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

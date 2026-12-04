@@ -30,3 +30,15 @@ fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(root, 'dist', 'index.html'), html);
 console.log('dist/index.html generado — ' + Math.round(html.length / 1024) + ' KB, autocontenido.');
 console.log('data/tasas.js regenerado desde data/tasas.json (lo carga el sitio publicado).');
+
+// Prototipo del nuevo diseño del calculador de intereses (si existe): mismo motor y mismas tasas.
+var proto = path.join(root, 'prototipo', 'index.html');
+if (fs.existsSync(proto)) {
+  var p = fs.readFileSync(proto, 'utf8')
+    .replace('<script src="../src/engine.js"></script>', function () { return '<script>\n' + engine + '\n</script>'; })
+    .replace('<script src="../data/tasas.js"></script>', function () { return '<script>\nwindow.TASAS = ' + tasas + ';\n</script>'; });
+  if (p.indexOf('src="../src/engine.js"') !== -1 || p.indexOf('src="../data/tasas.js"') !== -1)
+    throw new Error('No se pudieron reemplazar los <script src> del prototipo.');
+  fs.writeFileSync(path.join(root, 'dist', 'prototipo.html'), p);
+  console.log('dist/prototipo.html generado — ' + Math.round(p.length / 1024) + ' KB, autocontenido.');
+}
