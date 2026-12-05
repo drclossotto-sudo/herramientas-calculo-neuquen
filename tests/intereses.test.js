@@ -168,6 +168,7 @@ function sumarMes(k, n){ var p = k.split('-'), y = +p[0], m = +p[1] - 1 + n; y +
   clic('[data-materia="lrt"]'); await espera(250);
   ok('paso 2 de LRT: "Prestación y pagos a cuenta", intereses desde la PMI', $('t2').textContent === 'Prestación y pagos a cuenta' && /PMI/.test($('sub2').textContent));
   ok('explica que el monto sale de Indemnización → LRT, con enlace directo', !!d.querySelector('#ayudaLRT a[href="index.html#indemnizacion-lrt"]') && /prestación/.test($('ayudaLRT').textContent));
+  ok('cita el criterio "Méndez" (Ac. Pleno 14/24 TSJ Neuquén): RIPTE hasta la PMI y desde ahí, intereses', $('ayudaLRT').textContent.indexOf('Criterio "Méndez" (Ac. Pleno 14/24 TSJ Neuquén)') >= 0 && $('ayudaLRT').textContent.indexOf('RIPTE hasta la PMI y desde ahí corren los intereses') >= 0);
   if(!d.querySelector('[data-k="capitales.0.monto"]')) clic('[data-act="agregar-capital"]');
   ok('columna "Fecha de mora (PMI)" y ejemplo propio en el concepto', d.querySelector('#cuerpo2 thead').textContent.indexOf('Fecha de mora (PMI)') >= 0 && /Prestación/.test(d.querySelector('[data-k="capitales.0.concepto"]').placeholder));
   clic('[data-act="agregar-capital"]');

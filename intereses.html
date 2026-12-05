@@ -666,7 +666,7 @@
 
   function htmlCapitales(){
     var lrt = st.materia === 'lrt';
-    var h = (lrt ? '<div class="ayuda" id="ayudaLRT" style="margin-bottom:8px">Cargá el monto de la prestación (se calcula en <a class="enlace" href="index.html#indemnizacion-lrt">Indemnización → LRT</a>) y, como fecha de mora, la de la PMI.</div>' : '') +
+    var h = (lrt ? '<div class="ayuda" id="ayudaLRT" style="margin-bottom:8px">Cargá el monto de la prestación (se calcula en <a class="enlace" href="index.html#indemnizacion-lrt">Indemnización → LRT</a>) y, como fecha de mora, la de la PMI. Criterio "Méndez" (Ac. Pleno 14/24 TSJ Neuquén): el ingreso base se actualiza por RIPTE hasta la PMI y desde ahí corren los intereses.</div>' : '') +
       '<div class="tabla-wrap"><table class="tabla"><thead><tr><th class="l">Concepto</th><th>Monto</th><th class="l">' + (lrt ? 'Fecha de mora (PMI)' : 'Fecha de mora') + '</th><th></th></tr></thead><tbody>';
     if(!st.capitales.length) h += '<tr><td colspan="4"><div class="vacio">' + (lrt ? 'Agregá el monto de la prestación con la fecha de la PMI.' : 'Agregá el capital o cada rubro con su fecha de mora.') +
       '<br><button class="btn" type="button" data-act="agregar-capital">' + (lrt ? '+ Agregar prestación' : '+ Agregar capital') + '</button></div></td></tr>';

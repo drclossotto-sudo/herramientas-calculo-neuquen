@@ -70,7 +70,8 @@ el régimen LRT):
   **Acciarri** (renta constante o variable/probable), con comparativa y tabla de
   agotamiento del capital.
 - **LRT:** prestación del art. 14.2.a (incapacidad) y del art. 18 → 15.2
-  (fallecimiento), con ingreso base actualizado por **RIPTE** (art. 12.1).
+  (fallecimiento), con ingreso base actualizado por **RIPTE** hasta la PMI (art. 12.1;
+  criterio **"Méndez"**, Ac. Pleno 14/24 TSJ).
 - Motor validado contra la calculadora de García Alonso (Vuotto/Méndez coinciden
   al centavo). Ver `src/indemnizacion.js` y sus tests.
 
