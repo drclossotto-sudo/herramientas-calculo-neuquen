@@ -151,6 +151,7 @@ function sumarMes(k, n){ var p = k.split('-'), y = +p[0], m = +p[1] - 1 + n; y +
   console.log('\nIntereses 7 — civil: capital con fecha de mora');
   clic('[data-materia="civil"]'); await espera(250);
   ok('elegir la materia la deja en la dirección (#civil)', w.location.hash === '#civil');
+  ok('en civil, el paso 2 es "Capital y pagos a cuenta" y no muestra la aclaración de LRT', $('t2').textContent === 'Capital y pagos a cuenta' && !$('ayudaLRT'));
   clic('[data-act="agregar-capital"]');
   escribir(d.querySelector('[data-k="capitales.0.concepto"]'), 'Daño moral');
   escribir(d.querySelector('[data-k="capitales.0.monto"]'), '100.000');
@@ -161,8 +162,16 @@ function sumarMes(k, n){ var p = k.split('-'), y = +p[0], m = +p[1] - 1 + n; y +
   ok('la línea de tiempo muestra el tramo TEA', /TEA Sucursales/.test($('lineaTasas').textContent));
 
   console.log('\nIntereses 7b — LRT: criterio "Trotelli" (TEA hasta 03/2024, TNA Banco Nación desde 04/2024)');
+  ok('la opción LRT aclara que calcula intereses sobre la prestación', /Intereses sobre la prestación/.test(d.querySelector('[data-materia="lrt"]').textContent));
   clic('[data-materia="lrt"]'); await espera(250);
+  ok('paso 2 de LRT: "Prestación y pagos a cuenta", intereses desde la PMI', $('t2').textContent === 'Prestación y pagos a cuenta' && /PMI/.test($('sub2').textContent));
+  ok('explica que el monto sale de Indemnización → LRT, con enlace directo', !!d.querySelector('#ayudaLRT a[href="index.html#indemnizacion-lrt"]') && /prestación/.test($('ayudaLRT').textContent));
   if(!d.querySelector('[data-k="capitales.0.monto"]')) clic('[data-act="agregar-capital"]');
+  ok('columna "Fecha de mora (PMI)" y ejemplo propio en el concepto', d.querySelector('#cuerpo2 thead').textContent.indexOf('Fecha de mora (PMI)') >= 0 && /Prestación/.test(d.querySelector('[data-k="capitales.0.concepto"]').placeholder));
+  clic('[data-act="agregar-capital"]');
+  escribir(d.querySelector('[data-k="capitales.1.monto"]'), '5.000'); await espera(300);
+  ok('sin concepto, se llama "Prestación 2" (aviso de fecha faltante)', ult().avisos.some(function(a){ return /"Prestación 2" no tiene fecha de mora/.test(a.texto); }));
+  clic('[data-act="borrar-capital"][data-i="1"]'); await espera(250);
   escribir(d.querySelector('[data-k="capitales.0.monto"]'), '100.000');
   escribir(d.querySelector('[data-k="capitales.0.fecha"]'), '11/01/2024');
   escribir(corte, '31/10/2024'); await espera(300);

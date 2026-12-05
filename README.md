@@ -31,7 +31,8 @@ Página `intereses.html`. Pasos guiados y resultado en vivo:
   fecha de pago, y el estado de cada mes; mora desde el día siguiente al de pago,
   el 11 por defecto; aguinaldo y otros conceptos con su propia fecha de mora;
   adicional del art. 552 opcional), *Civil / Daños* (capital o rubros desde su
-  fecha de mora) y *Accidentes de trabajo — LRT* (prestaciones desde la PMI).
+  fecha de mora) y *Accidentes de trabajo — LRT* (intereses sobre la prestación desde la PMI; el
+  monto de la prestación se calcula en el módulo de indemnización).
 - Método **calibrado al centavo** contra el calculador oficial del Poder Judicial
   de Neuquén (`cintereses.agjusneuquen.gob.ar`). Ver `referencias/calibracion.md`.
 - Tasas mensuales del **BPN** y del **Banco Nación** (Gabinete Técnico Contable).
@@ -61,7 +62,8 @@ Página `intereses.html`. Pasos guiados y resultado en vivo:
 
 ## Cálculo de indemnización
 
-En la página de inicio (`index.html#indemnizacion`):
+En la página de inicio (`index.html#indemnizacion`; `#indemnizacion-lrt` abre directamente
+el régimen LRT):
 
 - Civil por **incapacidad** o **fallecimiento** (art. 1746 CCyC): **Vuotto**
   (i 6 %, n = 65 − edad), **Méndez** (i 4 %, n = 75 − edad, × 60/edad) y

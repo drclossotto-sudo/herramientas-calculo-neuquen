@@ -77,6 +77,10 @@ var dom2 = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true,
 dom2.virtualConsole.on('jsdomError', function(e){ errores.push(e.message); });
 var d2 = dom2.window.document;
 ok('abre directamente el módulo de indemnización', d2.getElementById('tabIndemnizacion').style.display !== 'none' && d2.getElementById('home').style.display === 'none');
+var dom3 = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://ejemplo.test/index.html#indemnizacion-lrt', beforeParse: preparar });
+dom3.virtualConsole.on('jsdomError', function(e){ errores.push(e.message); });
+var d3 = dom3.window.document;
+ok('#indemnizacion-lrt (enlace desde el calculador) abre la indemnización en el régimen LRT', d3.getElementById('tabIndemnizacion').style.display !== 'none' && d3.getElementById('regLRT').style.display !== 'none' && d3.getElementById('regCivil').style.display === 'none');
 
 console.log('\nUI Test 4 — sin errores de ejecución');
 ok('sin jsdomError', errores.length === 0);

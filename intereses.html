@@ -317,7 +317,7 @@
         <div class="opciones" role="radiogroup" aria-label="Materia">
           <button type="button" class="opcion" role="radio" data-materia="alimentos"><span class="ico">A</span><span><span class="tt">Cuota alimentaria</span><span class="dd">Cuotas mes a mes y lo que pagó el alimentante.</span></span></button>
           <button type="button" class="opcion" role="radio" data-materia="civil"><span class="ico">C</span><span><span class="tt">Civil / daños</span><span class="dd">Capital o rubros desde su fecha de mora.</span></span></button>
-          <button type="button" class="opcion" role="radio" data-materia="lrt"><span class="ico">L</span><span><span class="tt">Accidente de trabajo (LRT)</span><span class="dd">Prestaciones de la Ley de Riesgos desde la PMI.</span></span></button>
+          <button type="button" class="opcion" role="radio" data-materia="lrt"><span class="ico">L</span><span><span class="tt">Accidente de trabajo (LRT)</span><span class="dd">Intereses sobre la prestación de la Ley de Riesgos, desde la PMI.</span></span></button>
         </div>
       </section>
 
@@ -521,7 +521,7 @@
       });
     } else {
       st.capitales.forEach(function(c, i){
-        if(c.fecha && +c.monto > 0) cuotas.push({fecha:c.fecha, monto:+c.monto, clave:'r' + i, etiqueta:c.concepto || ('Capital ' + (i + 1))});
+        if(c.fecha && +c.monto > 0) cuotas.push({fecha:c.fecha, monto:+c.monto, clave:'r' + i, etiqueta:c.concepto || ((st.materia === 'lrt' ? 'Prestación ' : 'Capital ') + (i + 1))});
       });
     }
     st.pagos.forEach(function(p){ if(p.fecha && +p.monto > 0) pagos.push({fecha:p.fecha, monto:+p.monto}); });
@@ -543,7 +543,7 @@
     var sinFecha = st.materia === 'alimentos' ? st.extras : st.capitales, pref = st.materia === 'alimentos' ? 'extras.' : 'capitales.';
     sinFecha.forEach(function(x, i){
       if(+x.monto > 0 && !x.fecha && invalidos[pref + i + '.fecha'] === undefined)
-        out.push({nivel:'aviso', texto:'"' + (x.concepto || (st.materia === 'alimentos' ? 'Concepto ' : 'Capital ') + (i + 1)) + '" no tiene fecha de mora: no se computa.'});
+        out.push({nivel:'aviso', texto:'"' + (x.concepto || (st.materia === 'alimentos' ? 'Concepto ' : (st.materia === 'lrt' ? 'Prestación ' : 'Capital ')) + (i + 1)) + '" no tiene fecha de mora: no se computa.'});
     });
     return out;
   }
@@ -579,10 +579,10 @@
   // ================= Paso 1: materia =================
   function pintarMateria(){
     document.querySelectorAll('[data-materia]').forEach(function(b){ b.setAttribute('aria-checked', String(b.dataset.materia === st.materia)); });
-    $('t2').textContent = st.materia === 'alimentos' ? 'Cuotas y pagos, mes por mes' : 'Capital y pagos a cuenta';
+    $('t2').textContent = st.materia === 'alimentos' ? 'Cuotas y pagos, mes por mes' : (st.materia === 'lrt' ? 'Prestación y pagos a cuenta' : 'Capital y pagos a cuenta');
     $('sub2').textContent = st.materia === 'alimentos'
       ? 'Una fila por mes: la cuota que correspondía, lo que se pagó y cuándo.'
-      : 'Cada capital o rubro devenga intereses desde su fecha de mora.';
+      : (st.materia === 'lrt' ? 'La prestación devenga intereses desde la fecha de la PMI.' : 'Cada capital o rubro devenga intereses desde su fecha de mora.');
   }
 
   // ================= Paso 2: grilla mensual / capitales =================
@@ -656,16 +656,19 @@
   }
 
   function htmlCapitales(){
-    var h = '<div class="tabla-wrap"><table class="tabla"><thead><tr><th class="l">Concepto</th><th>Monto</th><th class="l">Fecha de mora</th><th></th></tr></thead><tbody>';
-    if(!st.capitales.length) h += '<tr><td colspan="4"><div class="vacio">Agregá el capital o cada rubro con su fecha de mora.<br><button class="btn" type="button" data-act="agregar-capital">+ Agregar capital</button></div></td></tr>';
+    var lrt = st.materia === 'lrt';
+    var h = (lrt ? '<div class="ayuda" id="ayudaLRT" style="margin-bottom:8px">Cargá el monto de la prestación (se calcula en <a class="enlace" href="index.html#indemnizacion-lrt">Indemnización → LRT</a>) y, como fecha de mora, la de la PMI.</div>' : '') +
+      '<div class="tabla-wrap"><table class="tabla"><thead><tr><th class="l">Concepto</th><th>Monto</th><th class="l">' + (lrt ? 'Fecha de mora (PMI)' : 'Fecha de mora') + '</th><th></th></tr></thead><tbody>';
+    if(!st.capitales.length) h += '<tr><td colspan="4"><div class="vacio">' + (lrt ? 'Agregá el monto de la prestación con la fecha de la PMI.' : 'Agregá el capital o cada rubro con su fecha de mora.') +
+      '<br><button class="btn" type="button" data-act="agregar-capital">' + (lrt ? '+ Agregar prestación' : '+ Agregar capital') + '</button></div></td></tr>';
     st.capitales.forEach(function(c, i){
-      h += '<tr><td class="l"><input class="campo" style="min-width:150px" data-k="capitales.' + i + '.concepto" data-t="texto" value="' + esc(c.concepto) + '" placeholder="Daño emergente, incapacidad…"></td>' +
+      h += '<tr><td class="l"><input class="campo" style="min-width:150px" data-k="capitales.' + i + '.concepto" data-t="texto" value="' + esc(c.concepto) + '" placeholder="' + (lrt ? 'Prestación art. 14.2.a…' : 'Daño emergente, incapacidad…') + '"></td>' +
            '<td><input class="campo monto" data-k="capitales.' + i + '.monto" data-t="monto" inputmode="decimal" value="' + verMonto(c.monto) + '"></td>' +
            '<td class="l"><input class="campo fecha" data-k="capitales.' + i + '.fecha" data-t="fecha" autocomplete="off" value="' + isoAR(c.fecha) + '" placeholder="dd/mm/aaaa"></td>' +
            '<td><div class="acciones"><button class="mini borrar" type="button" data-act="borrar-capital" data-i="' + i + '" aria-label="Quitar">✕</button></div></td></tr>';
     });
     h += '</tbody></table></div>';
-    if(st.capitales.length) h += '<div class="barra"><button class="btn chico" type="button" data-act="agregar-capital">+ Agregar capital o rubro</button></div>';
+    if(st.capitales.length) h += '<div class="barra"><button class="btn chico" type="button" data-act="agregar-capital">' + (lrt ? '+ Agregar otro monto' : '+ Agregar capital o rubro') + '</button></div>';
     h += '<details class="mas"' + (st.pagos.length ? ' open' : '') + '><summary>Pagos a cuenta' + (st.pagos.length ? ' (' + st.pagos.length + ')' : '') + '</summary>' +
          '<div class="ayuda" style="margin-bottom:8px">Se imputan primero a intereses y después a capital (art. 903 CCyC).</div>' + htmlPagos() + '</details>';
     return h;

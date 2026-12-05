@@ -339,8 +339,13 @@
     try { history.replaceState(null, '', v==='indemnizacion' ? '#indemnizacion' : location.pathname + location.search); } catch(e){}
     window.scrollTo({top:0,behavior:'smooth'});
   }
-  function vistaDelEnlace(){ return location.hash === '#indemnizacion' ? 'indemnizacion' : 'home'; }
-  window.addEventListener('hashchange', function(){ showView(vistaDelEnlace()); });
+  // Enlaces directos: #indemnizacion, o #indemnizacion-lrt (desde el calculador de intereses) para abrir el régimen LRT
+  function abrirDelEnlace(){
+    var lrt = location.hash === '#indemnizacion-lrt';
+    showView(lrt || location.hash === '#indemnizacion' ? 'indemnizacion' : 'home');
+    if(lrt) document.querySelector('#selRegimen button[data-r="lrt"]').click();
+  }
+  window.addEventListener('hashchange', abrirDelEnlace);
   $('home').addEventListener('click', function(e){ var b=e.target.closest('[data-go]'); if(b) showView(b.dataset.go); });
   $('home').addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ var b=e.target.closest('[data-go]'); if(b){ e.preventDefault(); showView(b.dataset.go); } } });
   [].forEach.call(document.querySelectorAll('[data-home]'), function(b){ b.onclick=function(){ showView('home'); }; });
@@ -540,7 +545,7 @@
   renderSalarios();
 
   renderTramosVar();
-  showView(vistaDelEnlace());   // arranca en el inicio (o en la indemnización, si se llegó con #indemnizacion)
+  abrirDelEnlace();   // arranca en el inicio (o en la indemnización, si se llegó con #indemnizacion o #indemnizacion-lrt)
 })();
 </script>
 
