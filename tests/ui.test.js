@@ -23,14 +23,15 @@ ok('motor de indemnización y RIPTE embebidos', !!w.Indemnizacion && !!w.TASAS &
 ok('inicio visible al cargar', d.getElementById('home').style.display !== 'none');
 ok('módulo de indemnización oculto al inicio', d.getElementById('tabIndemnizacion').style.display === 'none');
 var tarjeta = d.querySelector('#home a.home-card[href="intereses.html"]');
-ok('la tarjeta de intereses abre la versión 2.0 (intereses.html)', !!tarjeta && /versión 2\.0/.test(tarjeta.textContent));
+ok('la tarjeta de intereses abre el calculador (intereses.html)', !!tarjeta);
 ok('el calculador de intereses anterior ya no está en esta página', !d.getElementById('tabIntereses') && !d.getElementById('btnCalcular'));
 ok('sólo tema claro: sin botón de tema', !d.getElementById('theme') && !/prefers-color-scheme/.test(html));
 ok('encabezado y autoría marcados noprint', d.querySelector('header.app').classList.contains('noprint') && d.querySelector('footer.author').classList.contains('noprint'));
 ok('la nota LRT enlaza al calculador de intereses (materia LRT)', !!d.querySelector('#hintLRT a[href="intereses.html#lrt"]'));
 ok('logo OC en el encabezado (monograma del sistema de diseño, en línea)', !!d.querySelector('header.app svg.logo-oc[aria-label="Dr. Otto Closs"]') && d.querySelectorAll('header.app svg.logo-oc path').length === 2);
-var cta = d.querySelector('header.app a.cta-v2');
-ok('el encabezado anuncia el calculador de intereses, versión 2.0', !!cta && cta.getAttribute('href') === 'intereses.html' && cta.textContent.indexOf('Calculador de intereses') >= 0 && cta.textContent.indexOf('versión 2.0') >= 0);
+var verApp = d.querySelector('header.app h1 .version');
+ok('el nombre de la aplicación dice "versión 2.0" (encabezado y pestaña)', !!verApp && verApp.textContent === 'versión 2.0' && d.title.indexOf('versión 2.0') >= 0);
+ok('sin botones ni enlaces extra en el encabezado', !d.querySelector('header.app a, header.app button'));
 ok('Fraunces y Figtree embebidas en la página, sin pedidos a terceros', html.indexOf('font-family:"Figtree";src:url(data:font/woff2;base64,') >= 0 && html.indexOf('font-family:"Fraunces";src:url(data:font/woff2;base64,') >= 0 && html.indexOf('url(fonts/') < 0 && !/googleapis|gstatic/.test(html));
 var dirFuentes = path.join(__dirname, '..', 'fonts');
 ok('fonts/ tiene las dos tipografías (woff2) y sus licencias OFL', ['figtree-latin.woff2', 'fraunces-latin.woff2'].every(function(f){ return fs.readFileSync(path.join(dirFuentes, f)).slice(0, 4).toString() === 'wOF2'; }) && ['OFL-Figtree.txt', 'OFL-Fraunces.txt'].every(function(f){ return fs.readFileSync(path.join(dirFuentes, f), 'utf8').indexOf('SIL OPEN FONT LICENSE') >= 0; }));

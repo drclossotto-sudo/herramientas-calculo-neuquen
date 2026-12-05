@@ -1,7 +1,7 @@
 # Herramientas de cálculo — Neuquén
 
-Herramienta libre y de código abierto para operadores jurídicos de Neuquén, con
-dos módulos: **(1) calculador de intereses, versión 2.0** (alimentos, civil / daños
+Herramienta libre y de código abierto para operadores jurídicos de Neuquén
+(**versión 2.0**), con dos módulos: **(1) calculador de intereses** (alimentos, civil / daños
 y accidentes de trabajo — LRT) y **(2) cálculo de indemnización** (rentas futuras:
 Vuotto, Méndez y Acciarri; y prestaciones de la Ley de Riesgos del Trabajo).
 Un aporte a la matrícula.
@@ -23,7 +23,7 @@ carpeta y abrí `index.html` (doble clic). Son archivos autocontenidos: funciona
 **offline**, sin instalar nada, y los datos del expediente **nunca salen de tu
 navegador**.
 
-## Calculador de intereses (versión 2.0)
+## Calculador de intereses
 
 Página `intereses.html`. Pasos guiados y resultado en vivo:
 

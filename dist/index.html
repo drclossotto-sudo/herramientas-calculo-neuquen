@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Herramientas de cálculo — Neuquén</title>
+<title>Herramientas de cálculo — Neuquén (versión 2.0)</title>
 <style>
   /* Tipografías del sistema de diseño: Fraunces (títulos) y Figtree (texto). Archivos propios en fonts/
      (sólo el juego latino; licencia SIL OFL 1.1 en fonts/OFL-*.txt), sin pedidos a terceros. build.js las embebe en dist/. */
@@ -118,13 +118,10 @@
   /* Títulos en Fraunces; pastillas, números de paso y montos siguen en Figtree */
   header.app h1,.home-title,.home-name,.card h2{font-family:var(--f-display);font-weight:600;letter-spacing:-.01em;line-height:1.2}
   .card h2 .n,.version,.chip{font-family:var(--f-text)}
-  /* Encabezado: logo OC (monograma invertido del sistema de diseño, para fondo verde azulado) y acceso a la versión 2.0 */
+  /* Encabezado: logo OC (monograma invertido del sistema de diseño, para fondo verde azulado) y versión de la aplicación */
   header.app .marca{display:flex;align-items:center;gap:16px;min-width:0}
   .logo-oc{flex:none;width:56px;height:56px;display:block}
-  header.app :focus-visible{outline-color:var(--sun)}
-  .cta-v2{display:inline-flex;align-items:center;gap:8px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;padding:9px 16px;border-radius:999px;white-space:nowrap}
-  .cta-v2:hover{background:var(--brand-soft)}
-  .cta-v2 .version{margin-left:0}
+  header.app h1 .version{color:var(--ink);font-weight:750}
   @media(max-width:640px){header.app .marca{gap:12px} .logo-oc{width:44px;height:44px}}
 
   @media print{
@@ -146,11 +143,10 @@
     <div class="marca">
       <svg xmlns="http://www.w3.org/2000/svg" class="logo-oc" viewBox="0 0 240 240" width="56" height="56" role="img" aria-label="Dr. Otto Closs"><title>Dr. Otto Closs</title><g transform="translate(0 0) scale(1.0)"><circle cx="120" cy="120" r="120" fill="#ffffff"></circle><g fill="#0b6b63"><path transform="translate(36.67 144.18) scale(0.05600 -0.05600)" d="M792 1435Q957 1435 1089.5 1381.0Q1222 1327 1317.0 1227.5Q1412 1128 1462.5 992.0Q1513 856 1513 691Q1513 534 1462.5 401.0Q1412 268 1318.0 170.0Q1224 72 1092.0 17.5Q960 -37 798 -37Q635 -37 503.0 17.0Q371 71 276.5 170.5Q182 270 131.0 406.5Q80 543 80 708Q80 864 130.5 997.0Q181 1130 275.0 1228.5Q369 1327 500.0 1381.0Q631 1435 792 1435ZM1195 513Q1195 646 1170.5 767.5Q1146 889 1102.0 991.5Q1058 1094 999.0 1170.0Q940 1246 870.5 1288.5Q801 1331 726 1331Q628 1331 554.5 1278.0Q481 1225 441.0 1125.5Q401 1026 401 886Q401 752 425.5 630.0Q450 508 494.0 405.5Q538 303 596.5 226.5Q655 150 724.5 108.0Q794 66 868 66Q968 66 1041.5 119.0Q1115 172 1155.0 271.5Q1195 371 1195 513Z"></path><path transform="translate(123.70 144.18) scale(0.05600 -0.05600)" d="M1342 369Q1341 298 1302.5 226.5Q1264 155 1191.5 95.0Q1119 35 1015.5 -1.0Q912 -37 780 -37Q564 -37 407.0 56.0Q250 149 164.5 313.5Q79 478 79 691Q79 853 129.5 988.0Q180 1123 271.5 1223.5Q363 1324 486.0 1379.5Q609 1435 754 1435Q854 1435 917.0 1415.5Q980 1396 1016.0 1376.0Q1052 1356 1073 1356Q1098 1356 1111.0 1373.5Q1124 1391 1138.0 1408.0Q1152 1425 1177 1425Q1195 1425 1207.0 1413.5Q1219 1402 1227 1375L1332 1030Q1339 1007 1327.5 989.0Q1316 971 1293 966Q1269 961 1250.0 970.5Q1231 980 1220 1004Q1166 1124 1100.5 1194.5Q1035 1265 959.0 1296.0Q883 1327 795 1327Q706 1327 632.0 1286.5Q558 1246 504.0 1171.0Q450 1096 420.5 991.0Q391 886 391 755Q391 554 453.5 414.5Q516 275 624.0 203.0Q732 131 871 131Q1004 131 1102.5 194.5Q1201 258 1256 374Q1267 397 1281.0 404.5Q1295 412 1312 409Q1327 407 1334.5 396.5Q1342 386 1342 369Z"></path></g><rect x="71.0" y="160.2" width="98" height="16" rx="8.0" fill="#f7c548"></rect></g></svg>
       <div>
-        <h1>Herramientas de cálculo <span>— Neuquén</span></h1>
+        <h1>Herramientas de cálculo <span>— Neuquén</span> <span class="version">versión 2.0</span></h1>
         <div class="author"><b id="autor">Otto Closs</b> · <span id="rol">Defensor Público Civil de Neuquén</span> · <span class="chip">Aporte abierto a la matrícula</span></div>
       </div>
     </div>
-    <a class="cta-v2" href="intereses.html">Calculador de intereses <span class="version">versión 2.0</span><span aria-hidden="true">→</span></a>
   </header>
 
   <div class="disclaimer noprint">
@@ -166,7 +162,7 @@
     <div class="home-grid">
       <a class="home-card" href="intereses.html">
         <div class="home-ico coral">%</div>
-        <div class="home-name">Calculador de intereses <span class="version">versión 2.0</span></div>
+        <div class="home-name">Calculador de intereses</div>
         <ul class="home-list">
           <li>Intereses en <b>alimentos</b> (cuota alimentaria)</li>
           <li>Intereses en <b>civil / daños y perjuicios</b></li>
