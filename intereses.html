@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calculador de intereses (versión 2.0) — Herramientas de cálculo — Neuquén</title>
 <style>
+  /* Tipografías del sistema de diseño: Fraunces (títulos) y Figtree (texto). Archivos propios en fonts/
+     (sólo el juego latino; licencia SIL OFL 1.1 en fonts/OFL-*.txt), sin pedidos a terceros. build.js las embebe en dist/. */
+  @font-face{font-family:"Figtree";src:url(fonts/figtree-latin.woff2) format("woff2");font-weight:400 800;font-style:normal;font-display:swap}
+  @font-face{font-family:"Fraunces";src:url(fonts/fraunces-latin.woff2) format("woff2");font-weight:600 700;font-style:normal;font-display:swap}
   /* Paleta del sistema de diseño "Dr. Otto Closs": crema cálido (papel), tinta azul noche,
      verde azulado (identidad), coral (acento) y sol (resaltador). Sólo tema claro; sin sombras ni degradés. */
   :root{
@@ -15,13 +19,14 @@
     --coral:#ee6a43; --coral-deep:#b3401c; --sun:#f7c548;
     --ok:#0b6b63; --ok-soft:#d5ebe5; --warn:#1c2b3a; --warn-soft:#fae7bc; --bad:#b3401c; --bad-soft:#fde8df;
     --r:24px; --r-sm:8px;
+    --f-text:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --f-display:"Fraunces",Georgia,serif;
     color-scheme:light;
   }
 
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-text)}
   button,input,select{font:inherit;color:inherit}
-  .num,.tabla td.n,.monto{font-variant-numeric:tabular-nums}
+  table,.num,.tabla td.n,.monto{font-variant-numeric:tabular-nums}
   :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 
   /* Barra superior (verde azulado: identidad) */
@@ -256,6 +261,10 @@
   /* Impresión: sólo la planilla (en blanco y negro) */
   @page{margin:12mm}
   .solo-impresion{display:none}
+  /* Títulos en Fraunces (la planilla impresa queda toda en Figtree, con cifras tabulares) */
+  .t1,.paso h2,.modal h3{font-family:var(--f-display);font-weight:600;letter-spacing:-.01em}
+  .version{font-family:var(--f-text)}
+
   @media print{
     body{background:#fff;color:#000;font-size:11px}
     .topbar,.contenedor,.barra-inferior,.modal,.toast,.dpop{display:none!important}

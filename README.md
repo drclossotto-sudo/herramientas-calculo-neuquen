@@ -92,6 +92,7 @@ data/tasas.json       Tasas mensuales y RIPTE (fuente de verdad)
 data/tasas.js         Igual, envuelto para el navegador (lo genera build.js)
 tests/                Pruebas de los motores (incl. casos oficiales) y de las dos páginas
 referencias/          Jurisprudencia y calibración del método
+fonts/                Tipografías Fraunces y Figtree (licencia SIL OFL 1.1); build.js las embebe en dist/
 build.js              Genera dist/ y data/tasas.js
 ```
 

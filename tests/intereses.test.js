@@ -49,6 +49,8 @@ function sumarMes(k, n){ var p = k.split('-'), y = +p[0], m = +p[1] - 1 + n; y +
 
   console.log('\nIntereses 1 — carga, versión 2.0 y enlaces');
   ok('motor y tasas embebidos', !!w.LiquidadorEngine && !!w.TASAS);
+  ok('Fraunces y Figtree embebidas, sin pedidos a terceros', html.indexOf('font-family:"Figtree";src:url(data:font/woff2;base64,') >= 0 && html.indexOf('font-family:"Fraunces";src:url(data:font/woff2;base64,') >= 0 && html.indexOf('url(fonts/') < 0 && !/googleapis|gstatic/.test(html));
+  ok('títulos en Fraunces; tablas (y planilla impresa) con cifras tabulares de Figtree', html.indexOf('.t1,.paso h2,.modal h3{font-family:var(--f-display)') >= 0 && html.indexOf('table,.num,.tabla td.n,.monto{font-variant-numeric:tabular-nums}') >= 0);
   ok('dice "versión 2.0" en la barra y en el título', /versión 2\.0/.test($('version').textContent) && /versión 2\.0/.test(d.title));
   ok('enlaza al inicio y a las indemnizaciones', !!d.querySelector('.nav a[href="index.html"]') && !!d.querySelector('.nav a[href="index.html#indemnizacion"]'));
   ok('explica qué cambió (imputación art. 900 y arts. 902-903 de la versión 1)', /art\. 900/.test($('novedades').textContent) && /902-903/.test($('novedades').textContent) && /versión 1/.test($('novedades').textContent));
